@@ -12,6 +12,9 @@ mkdirSync(out, { recursive: true });
 const assets = [
   ["node_modules/pdfjs-dist/build/pdf.worker.min.mjs", "pdf.worker.min.mjs"],
   ["node_modules/sql.js/dist/sql-wasm-browser.wasm", "sql-wasm-browser.wasm"],
+  // MP3 (LAME, LGPL) and Ogg Vorbis encoders compiled to WebAssembly.
+  ["node_modules/wasm-media-encoders/wasm/mp3.wasm", "encoders/mp3.wasm"],
+  ["node_modules/wasm-media-encoders/wasm/ogg.wasm", "encoders/ogg.wasm"],
   // pdf.js data: character maps (CJK text), standard fonts and image-decoder WebAssembly.
   ["node_modules/pdfjs-dist/cmaps", "pdfjs/cmaps"],
   ["node_modules/pdfjs-dist/standard_fonts", "pdfjs/standard_fonts"],
