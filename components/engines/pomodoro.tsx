@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useDerivedState } from "@/hooks/use-derived-state";
 import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input } from "@/components/ui/field";
@@ -26,14 +27,14 @@ export default function PomodoroEngine({ tool }: EngineProps) {
   const [phase, setPhase] = React.useState<Phase>("work");
   const [count, setCount] = React.useState(0); // completed work sessions this cycle
   const [endAt, setEndAt] = React.useState<number | null>(null);
-  const [remaining, setRemaining] = React.useState(() => (focusOnly ? 50 : prefs.work) * 60000);
   const minutes = focusOnly ? Math.max(1, Math.min(600, Number(focusMin) || 50)) : prefs[phase];
+  // A paused countdown resets when its length changes (new phase or new setting).
+  const [remaining, setRemaining] = useDerivedState(minutes, (m) => m * 60000);
   const running = endAt !== null;
   const now = useNow(250);
   const left = running ? Math.max(0, endAt - now) : remaining;
 
-  const reset = React.useCallback((p: Phase = phase) => { setEndAt(null); setRemaining((focusOnly ? minutes : prefs[p]) * 60000); }, [phase, focusOnly, minutes, prefs]);
-  React.useEffect(() => { if (!running) setRemaining(minutes * 60000); }, [minutes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reset = React.useCallback((p: Phase = phase) => { setEndAt(null); setRemaining((focusOnly ? minutes : prefs[p]) * 60000); }, [phase, focusOnly, minutes, prefs, setRemaining]);
 
   const finish = React.useCallback(() => {
     setEndAt(null);
@@ -47,7 +48,7 @@ export default function PomodoroEngine({ tool }: EngineProps) {
     setPhase(next);
     const ms = prefs[next] * 60000;
     if (prefs.autoStart) setEndAt(Date.now() + ms); else setRemaining(ms);
-  }, [prefs, phase, count, focusOnly, minutes, intention, setLog]);
+  }, [prefs, phase, count, focusOnly, minutes, intention, setLog, setRemaining]);
 
   React.useEffect(() => {
     if (!running) return;

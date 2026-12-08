@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
+import { useDerivedState } from "@/hooks/use-derived-state";
 import { Download, FolderOpen, Lock } from "lucide-react";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Button } from "@/components/ui/button";
@@ -7,7 +9,7 @@ import { Field, Input } from "@/components/ui/field";
 import { Alert, Spinner } from "@/components/ui/feedback";
 import { JobStatus } from "@/components/tools/common";
 import { useJob, errorMessage } from "@/hooks/use-job";
-import { openArchive, ArchivePasswordError, type Archive, type ArchiveEntry } from "@/lib/processors/archive/read";
+import { openArchive, ArchivePasswordError, type ArchiveEntry } from "@/lib/processors/archive/read";
 import { createZip } from "@/lib/processors/archive/zip";
 import { LIMITS } from "@/lib/processors/archive/safety";
 import { downloadBlob } from "@/lib/files/download";
@@ -23,29 +25,15 @@ export default function ArchiveExtractEngine({ tool }: EngineProps) {
   const viewOnly = cfg(tool, "view", false);
   const wantPassword = cfg(tool, "password", false);
   const [files, setFiles] = React.useState<File[]>([]);
-  const [arc, setArc] = React.useState<Archive | null>(null);
-  const [loading, setLoading] = React.useState(false);
-  const [err, setErr] = React.useState("");
   const [pw, setPw] = React.useState("");
-  const [pwErr, setPwErr] = React.useState("");
-  const [sel, setSel] = React.useState<Set<number>>(new Set());
   const [filter, setFilter] = React.useState("");
   const job = useJob<{ name: string; blob: Blob }>();
 
-  React.useEffect(() => {
-    let live = true;
-    setArc(null); setErr(""); setSel(new Set()); setPwErr(""); job.reset();
-    const f = files[0];
-    if (!f) return;
-    setLoading(true);
-    let opened: Archive | null = null;
-    openArchive(f)
-      .then((a) => { opened = a; if (live) { setArc(a); setSel(new Set(a.entries.map((e, i) => (e.dir ? -1 : i)).filter((i) => i >= 0))); } })
-      .catch((e) => live && setErr(errorMessage(e)))
-      .finally(() => live && setLoading(false));
-    return () => { live = false; opened?.close(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [files]);
+  const res = useAsync(files[0] ? () => openArchive(files[0]) : null, [files], (a) => a.close());
+  const arc = res.value ?? null, loading = res.loading, err = res.error ? errorMessage(res.error) : "";
+  const [sel, setSel] = useDerivedState(arc, (a) => new Set(a ? a.entries.map((e, i) => (e.dir ? -1 : i)).filter((i) => i >= 0) : []));
+  const [pwErr, setPwErr] = useDerivedState(arc, () => "");
+  const pickFiles = (fs: File[]) => { job.reset(); setFiles(fs); };
 
   const fileEntries = arc ? arc.entries.map((e, i) => ({ e, i })).filter(({ e }) => !e.dir) : [];
   const shown = filter ? fileEntries.filter(({ e }) => e.path.toLowerCase().includes(filter.toLowerCase())) : fileEntries;
@@ -84,7 +72,7 @@ export default function ArchiveExtractEngine({ tool }: EngineProps) {
 
   return (
     <div className="space-y-4">
-      <FileDrop files={files} onChange={setFiles} kinds={KINDS[accept] ?? KINDS.any} accept={ACCEPT[accept] ?? ACCEPT.any} label={accept === "any" ? "a ZIP, TAR or GZIP archive" : `a ${accept.toUpperCase()} archive`} />
+      <FileDrop files={files} onChange={pickFiles} kinds={KINDS[accept] ?? KINDS.any} accept={ACCEPT[accept] ?? ACCEPT.any} label={accept === "any" ? "a ZIP, TAR or GZIP archive" : `a ${accept.toUpperCase()} archive`} />
       {loading && <p className="flex items-center gap-2 text-sm text-fg-muted"><Spinner /> Reading archive…</p>}
       {err && <Alert tone="danger">{err}</Alert>}
       {arc && (

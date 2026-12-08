@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { useDerivedState } from "@/hooks/use-derived-state";
+import { useAsync } from "@/hooks/use-async";
 import { Save } from "lucide-react";
 import { loadPdf, savePdf } from "@/lib/processors/pdf/core";
 import { usePdfInput } from "@/components/pdf/use-pdf-file";
@@ -18,26 +20,23 @@ export default function PdfMetadataEngine({ tool }: EngineProps) {
   const readOnly = cfg(tool, "readOnly", false);
   const job = useJob<Blob>();
   const { file, pdf, input } = usePdfInput(job.reset);
-  const [f, setF] = React.useState<F | null>(null);
-  const [info, setInfo] = React.useState<[string, string][]>([]);
   const [clearDates, setClearDates] = React.useState(false);
-  React.useEffect(() => {
-    setF(null);
-    if (!pdf.doc || !file) return;
-    loadPdf(file, { password: pdf.password }).then((d) => {
-      setF({ title: d.getTitle() ?? "", author: d.getAuthor() ?? "", subject: d.getSubject() ?? "", keywords: d.getKeywords() ?? "", creator: d.getCreator() ?? "", producer: d.getProducer() ?? "" });
-      setInfo([["Pages", String(d.getPageCount())], ["Created", d.getCreationDate()?.toLocaleString() ?? "—"], ["Modified", d.getModificationDate()?.toLocaleString() ?? "—"], ["PDF version", ""], ["Encryption", d.isEncrypted ? (pdf.password ? "Yes, needs a password to open" : "Yes, permissions only (opens without a password)") : "None"]]);
-    }).catch(() => {});
-    pdf.doc.getMetadata().then((m) => {
-      const i = m.info as { PDFFormatVersion?: string; IsLinearized?: boolean; IsAcroFormPresent?: boolean; IsXFAPresent?: boolean; Language?: string };
-      const yes = (b?: boolean) => (b ? "Yes" : "No");
-      setInfo((x) => [
-        ...x.map(([k, v]): [string, string] => (k === "PDF version" ? [k, i.PDFFormatVersion ?? "—"] : [k, v])),
-        ["Fast web view (linearised)", yes(i.IsLinearized)], ["Form fields (AcroForm)", yes(i.IsAcroFormPresent)], ["XFA form", yes(i.IsXFAPresent)],
-        ["Language", i.Language ?? "—"], ["XMP metadata stream", m.metadata ? "Present" : "None"],
-      ]);
-    }).catch(() => {});
-  }, [pdf.doc, file, pdf.password]);
+  const doc = pdf.doc;
+  const loaded = useAsync(doc && file ? async () => {
+    const [d, m] = await Promise.all([loadPdf(file, { password: pdf.password }).catch(() => null), doc.getMetadata().catch(() => null)]);
+    const i = (m?.info ?? {}) as { PDFFormatVersion?: string; IsLinearized?: boolean; IsAcroFormPresent?: boolean; IsXFAPresent?: boolean; Language?: string };
+    const yes = (b?: boolean) => (b ? "Yes" : "No");
+    const fields: F | null = d ? { title: d.getTitle() ?? "", author: d.getAuthor() ?? "", subject: d.getSubject() ?? "", keywords: d.getKeywords() ?? "", creator: d.getCreator() ?? "", producer: d.getProducer() ?? "" } : null;
+    const info: [string, string][] = [
+      ...(d ? [["Pages", String(d.getPageCount())], ["Created", d.getCreationDate()?.toLocaleString() ?? "—"], ["Modified", d.getModificationDate()?.toLocaleString() ?? "—"]] as [string, string][] : []),
+      ...(m ? [["PDF version", i.PDFFormatVersion ?? "—"]] as [string, string][] : []),
+      ...(d ? [["Encryption", d.isEncrypted ? (pdf.password ? "Yes, needs a password to open" : "Yes, permissions only (opens without a password)") : "None"]] as [string, string][] : []),
+      ...(m ? [["Fast web view (linearised)", yes(i.IsLinearized)], ["Form fields (AcroForm)", yes(i.IsAcroFormPresent)], ["XFA form", yes(i.IsXFAPresent)], ["Language", i.Language ?? "—"], ["XMP metadata stream", m.metadata ? "Present" : "None"]] as [string, string][] : []),
+    ];
+    return { fields, info };
+  } : null, [doc, file, pdf.password]);
+  const info = loaded.value?.info ?? [];
+  const [f, setF] = useDerivedState(loaded.value, (v) => v?.fields ?? null);
   const run = () => job.run(async () => {
     const d = await loadPdf(file!, { password: pdf.password });
     d.setTitle(f!.title); d.setAuthor(f!.author); d.setSubject(f!.subject);

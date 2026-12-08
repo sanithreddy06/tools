@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { useDerivedState } from "@/hooks/use-derived-state";
+import { useAsync } from "@/hooks/use-async";
 import { Save } from "lucide-react";
 import { loadPdf, pdfLib, savePdf } from "@/lib/processors/pdf/core";
 import { usePdfInput } from "@/components/pdf/use-pdf-file";
@@ -20,19 +22,12 @@ type Field =
 export default function PdfFormsEngine(_: EngineProps) {
   const job = useJob<Blob>();
   const { file, pdf, input } = usePdfInput(job.reset);
-  const [fields, setFields] = React.useState<Field[] | null>(null);
-  const [xfa, setXfa] = React.useState(false);
   const [flatten, setFlatten] = React.useState(false);
-  const [err, setErr] = React.useState("");
-  React.useEffect(() => {
-    setFields(null); setErr(""); setXfa(false);
-    if (!pdf.doc || !file) return;
-    (async () => {
+  const loaded = useAsync(pdf.doc && file ? async () => {
       const lib = await pdfLib();
       const d = await loadPdf(file, { password: pdf.password });
       const form = d.getForm();
-      setXfa(form.hasXFA());
-      setFields(form.getFields().map((f): Field => {
+      return { xfa: form.hasXFA(), fields: form.getFields().map((f): Field => {
         const name = f.getName(), ro = f.isReadOnly();
         if (f instanceof lib.PDFTextField) return { kind: "text", name, value: f.getText() ?? "", multiline: f.isMultiline(), max: f.getMaxLength(), readOnly: ro };
         if (f instanceof lib.PDFCheckBox) return { kind: "check", name, value: f.isChecked(), readOnly: ro };
@@ -40,9 +35,11 @@ export default function PdfFormsEngine(_: EngineProps) {
         if (f instanceof lib.PDFDropdown) return { kind: "dropdown", name, value: f.getSelected()[0] ?? "", options: f.getOptions(), readOnly: ro };
         if (f instanceof lib.PDFOptionList) return { kind: "list", name, value: f.getSelected()[0] ?? "", options: f.getOptions(), readOnly: ro };
         return { kind: "other", name, type: f.constructor.name.replace("PDF", "") };
-      }));
-    })().catch((e) => setErr((e as Error).message));
-  }, [pdf.doc, file, pdf.password]);
+      }) };
+  } : null, [pdf.doc, file, pdf.password]);
+  const xfa = loaded.value?.xfa ?? false;
+  const err = loaded.error ? (loaded.error as Error).message : "";
+  const [fields, setFields] = useDerivedState(loaded.value, (v) => v?.fields ?? null);
   const upd = (i: number, v: string | boolean) => setFields((fs) => fs!.map((f, j) => (j === i ? ({ ...f, value: v } as Field) : f)));
   const run = () => job.run(async () => {
     const lib = await pdfLib();

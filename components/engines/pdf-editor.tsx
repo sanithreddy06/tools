@@ -32,7 +32,7 @@ function SignaturePad({ onDone }: { onDone: (png: Uint8Array, url: string, w: nu
   const ref = React.useRef<HTMLCanvasElement>(null);
   const drawing = React.useRef(false);
   const [dirty, setDirty] = React.useState(false);
-  React.useEffect(() => { const c = ref.current!; const x = c.getContext("2d")!; x.clearRect(0, 0, c.width, c.height); setDirty(false); }, [mode]);
+  const switchMode = (m: "draw" | "type") => { const c = ref.current; c?.getContext("2d")?.clearRect(0, 0, c.width, c.height); setDirty(false); setMode(m); };
   const pt = (e: React.PointerEvent<HTMLCanvasElement>) => { const r = e.currentTarget.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 600, ((e.clientY - r.top) / r.height) * 200] as const; };
   const finish = async () => {
     const src = ref.current!;
@@ -53,7 +53,7 @@ function SignaturePad({ onDone }: { onDone: (png: Uint8Array, url: string, w: nu
   };
   return (
     <div className="space-y-3 rounded-lg border border-border bg-surface p-3">
-      <div className="flex flex-wrap items-end gap-3"><Segmented label="Signature type" value={mode} onChange={setMode} options={[{ value: "draw", label: "Draw" }, { value: "type", label: "Type" }]} /><ColourInput label="Ink" value={colour} onChange={setColour} className="w-40" /></div>
+      <div className="flex flex-wrap items-end gap-3"><Segmented label="Signature type" value={mode} onChange={switchMode} options={[{ value: "draw", label: "Draw" }, { value: "type", label: "Type" }]} /><ColourInput label="Ink" value={colour} onChange={setColour} className="w-40" /></div>
       {mode === "draw" ? (
         <canvas ref={ref} width={600} height={200} className="h-36 w-full touch-none rounded-md border border-dashed border-border-strong bg-white"
           onPointerDown={(e) => { drawing.current = true; e.currentTarget.setPointerCapture(e.pointerId); const x = e.currentTarget.getContext("2d")!; const [a, b] = pt(e); x.beginPath(); x.moveTo(a, b); x.strokeStyle = colour; x.lineWidth = 3; x.lineCap = "round"; x.lineJoin = "round"; }}

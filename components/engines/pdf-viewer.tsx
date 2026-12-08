@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { useDerivedState } from "@/hooks/use-derived-state";
+import { useAsync } from "@/hooks/use-async";
 import { ChevronLeft, ChevronRight, Download, Maximize, MoveHorizontal, Search, ZoomIn, ZoomOut } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { renderPage } from "@/lib/processors/pdf/core";
@@ -42,13 +44,14 @@ export default function PdfViewerEngine({ tool }: EngineProps) {
   const { file, pdf, input } = usePdfInput();
   const doc = pdf.doc;
   const [scale, setScale] = React.useState(1);
-  const [page, setPage] = React.useState(1);
+  const [page, setPage] = useDerivedState(doc, () => 1);
   const [q, setQ] = React.useState("");
-  const [texts, setTexts] = React.useState<string[] | null>(null);
-  const [indexing, setIndexing] = React.useState(false);
+  // The text index is built on demand (first search) or straight away in search mode.
+  const [wantIndex, setWantIndex] = useDerivedState(doc, () => searchFirst);
+  const index = useAsync(doc && wantIndex ? () => extractText(doc) : null, [doc, wantIndex]);
+  const texts = index.value ?? null, indexing = index.loading;
   const scroller = React.useRef<HTMLDivElement>(null);
-  const onVisible = React.useCallback((n: number) => setPage(n), []);
-  React.useEffect(() => { setTexts(null); setPage(1); }, [doc]);
+  const onVisible = React.useCallback((n: number) => setPage(n), [setPage]);
   const fit = React.useCallback(async (mode: "width" | "page") => {
     if (!doc || !scroller.current) return;
     const p = await doc.getPage(page); const v = p.getViewport({ scale: 1 });
@@ -57,8 +60,7 @@ export default function PdfViewerEngine({ tool }: EngineProps) {
   }, [doc, page]);
   React.useEffect(() => { if (doc) void fit("width"); }, [doc]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (n: number) => { const t = Math.min(Math.max(1, n), doc?.numPages ?? 1); document.getElementById(`pdf-page-${t}`)?.scrollIntoView({ block: "start" }); };
-  const ensureIndex = async () => { if (texts || !doc || indexing) return; setIndexing(true); try { setTexts(await extractText(doc)); } finally { setIndexing(false); } };
-  React.useEffect(() => { if (searchFirst && doc) void ensureIndex(); }, [doc]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ensureIndex = () => setWantIndex(true);
   const hits = React.useMemo(() => {
     if (!texts || q.trim().length < 2) return [];
     const needle = q.trim().toLowerCase(); const out: { page: number; snippet: string; idx: number }[] = [];
@@ -88,7 +90,7 @@ export default function PdfViewerEngine({ tool }: EngineProps) {
             </div>
           </div>
           <aside className="w-full space-y-2 lg:w-72">
-            <div className="flex gap-1"><Input aria-label="Search text" value={q} onFocus={ensureIndex} onChange={(e) => { setQ(e.target.value); void ensureIndex(); }} placeholder="Search in document" /><Button size="icon" variant="outline" aria-label="Search" onClick={ensureIndex}><Search /></Button></div>
+            <div className="flex gap-1"><Input aria-label="Search text" value={q} onFocus={ensureIndex} onChange={(e) => { setQ(e.target.value); ensureIndex(); }} placeholder="Search in document" /><Button size="icon" variant="outline" aria-label="Search" onClick={ensureIndex}><Search /></Button></div>
             {indexing && <p className="flex items-center gap-2 text-xs text-fg-muted"><Spinner /> Reading text…</p>}
             {texts && q.trim().length >= 2 && <p className="text-xs text-fg-muted">{hits.length === 500 ? "500+" : hits.length} match{hits.length === 1 ? "" : "es"} on {new Set(hits.map((h) => h.page)).size} page(s)</p>}
             {texts && texts.every((t) => !t.trim()) && <p className="text-xs text-warning">No text layer — this looks like a scanned document, so search isn&apos;t possible.</p>}

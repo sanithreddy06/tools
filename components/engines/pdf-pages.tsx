@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useDerivedState } from "@/hooks/use-derived-state";
 import { Check, RotateCcw, RotateCw, ArrowDownUp } from "lucide-react";
 import { loadPdf, parsePageRanges } from "@/lib/processors/pdf/core";
 import { duplicatePages, insertBlankPages, pickPages, rotatePages } from "@/lib/processors/pdf/ops";
@@ -28,16 +29,17 @@ export default function PdfPagesEngine({ tool }: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
   const pdf = usePdfjs(files[0]);
   const n = pdf.doc?.numPages ?? 0;
-  const [sel, setSel] = React.useState<Set<number>>(new Set());
-  const [rot, setRot] = React.useState<number[]>([]);
-  const [order, setOrder] = React.useState<number[]>([]);
-  const [range, setRange] = React.useState("");
+  // Per-document state resets whenever a different PDF loads.
+  const [sel, setSel] = useDerivedState(pdf.doc, () => new Set<number>());
+  const [rot, setRot] = useDerivedState(pdf.doc, () => Array<number>(n).fill(0));
+  const [order, setOrder] = useDerivedState(pdf.doc, () => Array.from({ length: n }, (_, i) => i));
+  const [range, setRange] = useDerivedState(pdf.doc, () => "");
   const [rangeErr, setRangeErr] = React.useState("");
   const [dragI, setDragI] = React.useState<number | null>(null);
   const job = useJob<Blob>();
-  React.useEffect(() => { setSel(new Set()); setRot(Array(n).fill(0)); setOrder(Array.from({ length: n }, (_, i) => i)); setRange(""); job.reset(); }, [n, files]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pickFiles = (fs: File[]) => { job.reset(); setFiles(fs); };
   const selectable = mode !== "rotate" && mode !== "reorder";
-  const toggle = (i: number) => setSel((s) => { const x = new Set(s); if (x.has(i)) x.delete(i); else x.add(i); setRange(fmtRanges([...x])); return x; });
+  const toggle = (i: number) => { const x = new Set(sel); if (x.has(i)) x.delete(i); else x.add(i); setSel(x); setRange(fmtRanges([...x])); };
   const applyRange = (v: string) => {
     setRange(v);
     try { setSel(new Set(parsePageRanges(v, n))); setRangeErr(""); } catch (e) { setRangeErr((e as Error).message); }
@@ -63,7 +65,7 @@ export default function PdfPagesEngine({ tool }: EngineProps) {
 
   return (
     <div className="space-y-4">
-      <FileDrop files={files} onChange={setFiles} kinds={["pdf"]} accept="application/pdf,.pdf" label="a PDF" />
+      <FileDrop files={files} onChange={pickFiles} kinds={["pdf"]} accept="application/pdf,.pdf" label="a PDF" />
       <PdfLoadState state={pdf} />
       {pdf.doc && (
         <>
