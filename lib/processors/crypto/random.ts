@@ -13,8 +13,11 @@ export function randomInt(max: number): number {
   if (max === 1) return 0;
   if (max > 2 ** 32) {
     // Combine two 32-bit draws for larger ranges (up to 2^53).
-    const hi = randomInt(Math.ceil(max / 2 ** 21));
-    return (hi * 2 ** 21 + randomInt(2 ** 21)) % max;
+    // Rejection keeps it unbiased.
+    for (;;) {
+      const v = randomInt(Math.ceil(max / 2 ** 21)) * 2 ** 21 + randomInt(2 ** 21);
+      if (v < max) return v;
+    }
   }
   const limit = Math.floor(2 ** 32 / max) * max;
   const buf = new Uint32Array(1);

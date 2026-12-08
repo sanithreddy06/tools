@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { diffChars, diffLines, diffWordsWithSpace, type Change } from "diff";
+import { diffArrays, diffChars, diffLines, diffWordsWithSpace, type Change } from "diff";
 import { TextInputPane } from "@/components/tools/text-pane";
 import { Checkbox, Segmented } from "@/components/ui/field";
 import { Stat } from "@/components/ui/panel";
@@ -21,7 +21,13 @@ export default function TextDiffEngine(_: EngineProps) {
   const changes: Change[] = React.useMemo(() => {
     if (!a && !b) return [];
     if (a.length + b.length > 4_000_000 && mode === "chars") return diffLines(a, b);
-    if (mode === "lines") return diffLines(a, b, { ignoreWhitespace: ignoreWs, ignoreCase });
+    if (mode === "lines" && ignoreCase) {
+      const norm = (x: string) => (ignoreWs ? x.trim() : x).toLowerCase();
+      return diffArrays(a.split("\n"), b.split("\n"), { comparator: (x, y) => norm(x) === norm(y) }).map(
+        (c) => ({ ...c, value: c.value.join("\n") + "\n", count: c.value.length }) as Change,
+      );
+    }
+    if (mode === "lines") return diffLines(a, b, { ignoreWhitespace: ignoreWs });
     if (mode === "words") return diffWordsWithSpace(a, b, { ignoreCase });
     return diffChars(a, b, { ignoreCase });
   }, [a, b, mode, ignoreWs, ignoreCase]);

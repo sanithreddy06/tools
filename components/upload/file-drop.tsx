@@ -119,7 +119,6 @@ export function FileDrop({
             type="file"
             className="sr-only"
             aria-label="Choose folder"
-            // @ts-expect-error non-standard but widely supported attribute
             webkitdirectory=""
             multiple
             onChange={(e) => {
