@@ -8,7 +8,9 @@ processes files only in the browser. Contributions must keep it that way.
 - **Browser only.** No API routes, server-side processing, databases or uploads.
   Don't add a request to another server unless the tool's whole purpose is to
   make that request (and the page says so).
-- **No paid or commercial AI APIs, analytics, ads or trackers.**
+- **No paid or commercial AI APIs, ads or trackers.** The only analytics is
+  Vercel Web Analytics page views (`components/layout/analytics.tsx`). Never
+  send custom events containing file names, file contents or tool input.
 - **No video.** Video processing, players, converters and libraries are out of scope.
 - **Open-source licences only**, compatible with MIT for the bundle. Record every
   new runtime dependency in [docs/LICENSES.md](docs/LICENSES.md).

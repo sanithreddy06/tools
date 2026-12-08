@@ -38,6 +38,7 @@ updated. Re-check with `npm ls --omit=dev` after upgrading.
 | cronstrue | 3.66.0 | MIT | Cron to plain English |
 | ua-parser-js | 1.0.42 | MIT | User-agent parsing (1.x is MIT; 2.x changed licence, so stay on 1.x) |
 | lucide-react | 1.89.0 | ISC | Icons |
+| @vercel/analytics | 2.0.1 | MIT | Cookieless page-view counts (Vercel Web Analytics) |
 | clsx | 2.1.1 | MIT | Class names |
 | tailwind-merge | 3.7.3 | MIT | Class names |
 | @fontsource-variable/instrument-sans | 5.3.1 | OFL-1.1 | UI typeface (self-hosted) |
@@ -60,6 +61,7 @@ the `@types/*` packages (MIT).
 
 ## What is deliberately not used
 
-- No paid or commercial AI APIs, analytics, ad or tracking scripts.
+- No paid or commercial AI APIs, ad or tracking scripts. The only analytics is
+  Vercel Web Analytics (cookieless page views).
 - No video libraries (for example ffmpeg.wasm). The project excludes video entirely.
 - No GPL-only code in the browser bundle.

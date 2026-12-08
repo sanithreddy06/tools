@@ -10,6 +10,8 @@ const dev = process.env.NODE_ENV !== "production";
  * - connect-src allows https:/http: only because the API request tester sends requests
  *   the user types; no tool sends user files anywhere.
  * - worker-src/frame-src allow blob: for the sandboxed JavaScript playground.
+ * - Vercel Web Analytics loads from and reports to /_vercel/insights on this origin,
+ *   so it needs no extra CSP entries.
  */
 const csp = [
   "default-src 'self'",

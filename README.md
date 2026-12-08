@@ -8,7 +8,8 @@ calculations.
 
 - **Free.** No subscriptions, ads, sign-ups or usage limits.
 - **Private.** Files are processed on your device, in your browser. Nothing is
-  uploaded, and there is no analytics or tracking.
+  uploaded. The only statistics are cookieless page-view counts from Vercel Web
+  Analytics, which never receive files or tool input.
 - **Honest.** Each tool page says what it can't do. A few tools depend on your
   browser (for example HEIC decoding or speech recognition) and say so.
   The full list is in [docs/TOOL_STATUS.md](docs/TOOL_STATUS.md):

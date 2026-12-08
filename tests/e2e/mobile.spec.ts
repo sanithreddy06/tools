@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { openTool } from "./helpers";
 
 for (const path of ["/", "/tools", "/categories/pdf", "/tools/merge-pdf", "/tools/csv-viewer", "/tools/qr-code-generator"]) {

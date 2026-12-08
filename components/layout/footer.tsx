@@ -53,7 +53,7 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-2 px-4 py-4 text-xs text-fg-subtle sm:px-6">
           <span>© {new Date().getFullYear()} Saisanith Tools · Open source under the MIT licence</span>
-          <span>No tracking. No cookies. No uploads.</span>
+          <span>No cookies. No uploads. Anonymous page counts only.</span>
         </div>
       </div>
     </footer>

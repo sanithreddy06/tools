@@ -1,4 +1,5 @@
-import { test, expect, type Download } from "@playwright/test";
+import { test, expect } from "./test";
+import type { Download } from "@playwright/test";
 import { PDFDocument } from "@cantoo/pdf-lib";
 import { unzipSync, strFromU8 } from "fflate";
 import { readFile } from "node:fs/promises";

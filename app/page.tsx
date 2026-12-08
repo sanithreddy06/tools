@@ -138,7 +138,7 @@ export default function Home() {
               <h2 id="privacy-h" className="text-xl font-semibold tracking-tight">Private by design, not by promise</h2>
               <p className="mt-3 text-[14.5px] leading-relaxed text-fg-muted">
                 Most tools here never talk to a server after the page loads. The processing code runs in your browser, so your PDFs,
-                photos and recordings stay on your device. There are no analytics or advertising scripts.
+                photos and recordings stay on your device. There is no advertising, and the only statistics are cookieless page-view counts.
               </p>
               <Link href="/privacy" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
                 How privacy works here <ArrowRight className="size-3.5" />
