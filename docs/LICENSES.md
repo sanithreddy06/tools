@@ -37,7 +37,6 @@ updated. Re-check with `npm ls --omit=dev` after upgrading.
 | cron-parser | 5.10.7 | MIT | Cron next-run times |
 | cronstrue | 3.66.0 | MIT | Cron to plain English |
 | ua-parser-js | 1.0.42 | MIT | User-agent parsing (1.x is MIT; 2.x changed licence, so stay on 1.x) |
-| zod | 4.6.7 | MIT | Validating stored and imported data |
 | lucide-react | 1.89.0 | ISC | Icons |
 | clsx | 2.1.1 | MIT | Class names |
 | tailwind-merge | 3.7.3 | MIT | Class names |

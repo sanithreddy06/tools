@@ -52,8 +52,7 @@
     "terser": "^5.51.4",
     "turndown": "^7.2.5",
     "ua-parser-js": "^1.0.42",
-    "wasm-media-encoders": "^0.7.0",
-    "zod": "^4.6.7"
+    "wasm-media-encoders": "^0.7.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
