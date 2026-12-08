@@ -73,3 +73,15 @@ export function htmlToText(html: string, opts: { links?: boolean } = {}): string
   doc.body.childNodes.forEach(walk);
   return out.replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
+
+/** Sanitises an SVG document (scripts, event handlers, foreignObject and external refs removed). */
+export function sanitizeSvg(svg: string): { clean: string; removed: number } {
+  const purify = DOMPurify(window);
+  const clean = purify.sanitize(svg, {
+    USE_PROFILES: { svg: true, svgFilters: true },
+    FORBID_TAGS: ["script", "foreignObject", "iframe", "a"],
+    WHOLE_DOCUMENT: false,
+  });
+  const removed = purify.removed.length;
+  return { clean, removed };
+}

@@ -12,6 +12,11 @@ mkdirSync(out, { recursive: true });
 const assets = [
   ["node_modules/pdfjs-dist/build/pdf.worker.min.mjs", "pdf.worker.min.mjs"],
   ["node_modules/sql.js/dist/sql-wasm-browser.wasm", "sql-wasm-browser.wasm"],
+  // pdf.js data: character maps (CJK text), standard fonts and image-decoder WebAssembly.
+  ["node_modules/pdfjs-dist/cmaps", "pdfjs/cmaps"],
+  ["node_modules/pdfjs-dist/standard_fonts", "pdfjs/standard_fonts"],
+  ["node_modules/pdfjs-dist/wasm", "pdfjs/wasm"],
+  ["node_modules/pdfjs-dist/iccs", "pdfjs/iccs"],
 ];
 
 for (const [from, to] of assets) {
@@ -20,6 +25,7 @@ for (const [from, to] of assets) {
     console.warn(`[vendor] missing ${from} (run npm install)`);
     continue;
   }
-  cpSync(src, join(out, to));
+  mkdirSync(dirname(join(out, to)), { recursive: true });
+  cpSync(src, join(out, to), { recursive: true });
 }
 console.log(`[vendor] copied ${assets.length} runtime assets to public/vendor`);
