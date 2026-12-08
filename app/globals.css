@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Saisanith Tools design tokens.
+ * Warm neutrals + a single restrained "ink green" accent.
+ * Every colour used by components comes from these variables so light and
+ * dark themes stay in lock-step.
+ */
+:root {
+  --bg: oklch(0.985 0.002 85);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.97 0.003 85);
+  --surface-3: oklch(0.945 0.004 85);
+  --border: oklch(0.905 0.005 85);
+  --border-strong: oklch(0.84 0.006 85);
+  --fg: oklch(0.21 0.008 85);
+  --fg-muted: oklch(0.47 0.01 85);
+  --fg-subtle: oklch(0.6 0.01 85);
+  --accent: oklch(0.47 0.085 168);
+  --accent-hover: oklch(0.42 0.085 168);
+  --accent-fg: oklch(0.99 0.005 168);
+  --accent-soft: oklch(0.95 0.03 168);
+  --accent-soft-fg: oklch(0.36 0.07 168);
+  --danger: oklch(0.55 0.19 27);
+  --danger-soft: oklch(0.96 0.03 27);
+  --warning: oklch(0.62 0.13 70);
+  --warning-soft: oklch(0.97 0.04 85);
+  --success: oklch(0.52 0.11 155);
+  --success-soft: oklch(0.96 0.035 155);
+  --ring: oklch(0.47 0.085 168 / 0.45);
+  --shadow-sm: 0 1px 2px oklch(0.2 0.01 85 / 0.05);
+  --shadow-md: 0 1px 2px oklch(0.2 0.01 85 / 0.04), 0 4px 16px -4px oklch(0.2 0.01 85 / 0.08);
+  --shadow-lg: 0 2px 4px oklch(0.2 0.01 85 / 0.04), 0 16px 40px -12px oklch(0.2 0.01 85 / 0.18);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: oklch(0.165 0.004 85);
+  --surface: oklch(0.195 0.004 85);
+  --surface-2: oklch(0.22 0.005 85);
+  --surface-3: oklch(0.255 0.005 85);
+  --border: oklch(0.28 0.005 85);
+  --border-strong: oklch(0.36 0.006 85);
+  --fg: oklch(0.94 0.004 85);
+  --fg-muted: oklch(0.72 0.008 85);
+  --fg-subtle: oklch(0.58 0.008 85);
+  --accent: oklch(0.74 0.1 168);
+  --accent-hover: oklch(0.79 0.1 168);
+  --accent-fg: oklch(0.18 0.02 168);
+  --accent-soft: oklch(0.27 0.04 168);
+  --accent-soft-fg: oklch(0.85 0.07 168);
+  --danger: oklch(0.7 0.16 27);
+  --danger-soft: oklch(0.27 0.05 27);
+  --warning: oklch(0.8 0.12 80);
+  --warning-soft: oklch(0.28 0.04 80);
+  --success: oklch(0.74 0.12 155);
+  --success-soft: oklch(0.26 0.04 155);
+  --ring: oklch(0.74 0.1 168 / 0.5);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 1px 2px oklch(0 0 0 / 0.3), 0 4px 16px -4px oklch(0 0 0 / 0.4);
+  --shadow-lg: 0 2px 4px oklch(0 0 0 / 0.3), 0 16px 40px -12px oklch(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); color: var(--accent-soft-fg); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  input[type="range"] { accent-color: var(--accent); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+  code, kbd, pre, samp { font-family: var(--font-mono); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .checker {
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(45deg, var(--surface-3) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--surface-3) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--surface-3) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--surface-3) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .prose-tool { line-height: 1.65; color: var(--fg); }
+  .prose-tool h1 { font-size: 1.6rem; font-weight: 600; margin: 1.2em 0 .5em; letter-spacing: -0.01em; }
+  .prose-tool h2 { font-size: 1.3rem; font-weight: 600; margin: 1.2em 0 .5em; }
+  .prose-tool h3 { font-size: 1.1rem; font-weight: 600; margin: 1em 0 .4em; }
+  .prose-tool p, .prose-tool ul, .prose-tool ol, .prose-tool pre, .prose-tool blockquote, .prose-tool table { margin: .7em 0; }
+  .prose-tool ul { list-style: disc; padding-left: 1.4em; }
+  .prose-tool ol { list-style: decimal; padding-left: 1.4em; }
+  .prose-tool a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .prose-tool code { background: var(--surface-3); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+  .prose-tool pre { background: var(--surface-2); border: 1px solid var(--border); padding: .8em 1em; border-radius: 6px; overflow: auto; }
+  .prose-tool pre code { background: none; padding: 0; }
+  .prose-tool blockquote { border-left: 3px solid var(--border-strong); padding-left: 1em; color: var(--fg-muted); }
+  .prose-tool table { border-collapse: collapse; width: 100%; font-size: .92em; }
+  .prose-tool th, .prose-tool td { border: 1px solid var(--border); padding: .35em .6em; text-align: left; }
+  .prose-tool img { max-width: 100%; }
+  .prose-tool hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
+}

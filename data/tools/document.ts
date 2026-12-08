@@ -1,0 +1,61 @@
+import { defineCategory } from "./helpers";
+
+const t = defineCategory("document", { inputs: ["Text"], outputs: ["Text"] });
+type I = Parameters<typeof t>[0]["icon"];
+const tx = (slug: string, name: string, op: string, icon: I, description: string, keywords: string[], extra: Partial<Parameters<typeof t>[0]> = {}) =>
+  t({ slug, name, icon, engine: "text-transform", config: { op }, description, keywords, ...extra });
+const st = (slug: string, name: string, focus: string, icon: I, description: string, keywords: string[], extra: Partial<Parameters<typeof t>[0]> = {}) =>
+  t({ slug, name, icon, engine: "text-stats", config: { focus }, description, keywords, outputs: [], ...extra });
+
+export const documentTools = [
+  st("word-counter", "Word counter", "words", "text", "Count words, characters, sentences and paragraphs as you type.", ["count words", "word count", "essay length"], { popular: true }),
+  st("character-counter", "Character counter", "characters", "type", "Count characters with and without spaces, bytes and graphemes, with social post limits.", ["letter count", "char count", "tweet length"]),
+  st("sentence-counter", "Sentence counter", "sentences", "pilcrow", "Count sentences and see average sentence length.", ["count sentences"]),
+  st("paragraph-counter", "Paragraph counter", "paragraphs", "align", "Count paragraphs and see average paragraph length.", ["count paragraphs"]),
+  tx("case-converter", "Case converter", "case", "case", "Convert text to UPPER, lower, Title, Sentence, camelCase, snake_case, kebab-case and more.", ["uppercase", "lowercase", "title case", "camelcase", "snake case"], { popular: true }),
+  tx("remove-duplicate-lines", "Remove duplicate lines", "dedupe-lines", "list", "Remove repeated lines, optionally ignoring case and surrounding spaces.", ["dedupe", "unique lines", "distinct lines"]),
+  tx("remove-extra-spaces", "Remove extra spaces", "remove-spaces", "eraser", "Collapse repeated spaces, trim lines and remove blank lines.", ["trim whitespace", "collapse spaces", "double spaces"]),
+  tx("text-sorter", "Text sorter", "sort-lines", "arrow-up-down", "Sort lines alphabetically, naturally, numerically, by length or randomly.", ["sort lines", "alphabetize", "shuffle lines"]),
+  tx("reverse-text", "Text reversal", "reverse", "undo", "Reverse characters, words or line order, safely handling emoji.", ["backwards text", "mirror text", "reverse words"]),
+  t({ slug: "markdown-to-pdf", name: "Markdown to PDF", icon: "file-output", engine: "doc-to-pdf", config: { from: "markdown" }, processing: "wasm", inputs: ["Markdown"], outputs: ["PDF"],
+    description: "Turn Markdown into a clean, paginated PDF with headings, lists, quotes and code.", keywords: ["md to pdf", "convert markdown pdf"],
+    notes: ["Text is set in the standard PDF fonts, which cover Western European characters. For other scripts, use Print → Save as PDF in the preview."] }),
+  t({ slug: "html-to-pdf", name: "HTML to PDF", icon: "file-output", engine: "doc-to-pdf", config: { from: "html" }, processing: "wasm", inputs: ["HTML"], outputs: ["PDF"],
+    description: "Convert sanitised HTML content (headings, paragraphs, lists, tables as text) into a PDF.", keywords: ["webpage to pdf", "convert html pdf"],
+    status: "limited", statusNote: "Layout is simplified: structure and text are kept, but CSS styling, images and complex tables are not reproduced. The print option keeps more styling." }),
+  tx("csv-to-json", "CSV to JSON", "csv-to-json", "braces", "Convert CSV (with headers) to a JSON array of objects, with type detection.", ["convert csv to json", "csv parser"], { inputs: ["CSV"], outputs: ["JSON"], alsoIn: ["data"], popular: true }),
+  t({ slug: "docx-to-text", name: "DOCX text extraction", icon: "file-text", engine: "office-extract", config: { mode: "docx-text" }, inputs: ["DOCX"], outputs: ["TXT"],
+    description: "Extract plain text from Word .docx documents.", keywords: ["word to text", "docx txt", "extract text from word"] }),
+  t({ slug: "docx-to-html", name: "DOCX to HTML", icon: "code", engine: "office-extract", config: { mode: "docx-html" }, inputs: ["DOCX"], outputs: ["HTML"],
+    description: "Convert Word documents to semantic HTML with headings, lists, tables and images.", keywords: ["word to html", "docx html"],
+    status: "limited", statusNote: "Converts document structure, not exact visual layout: fonts, columns, headers/footers and precise spacing are not reproduced." }),
+  t({ slug: "excel-to-csv", name: "Excel to CSV", icon: "sheet", engine: "spreadsheet", config: { mode: "to-csv" }, inputs: ["XLSX"], outputs: ["CSV"], alsoIn: ["data"],
+    description: "Export any worksheet of an .xlsx workbook to CSV.", keywords: ["xlsx to csv", "convert excel"], popular: true }),
+  t({ slug: "csv-to-excel", name: "CSV to Excel", icon: "sheet", engine: "spreadsheet", config: { mode: "from-csv" }, inputs: ["CSV"], outputs: ["XLSX"], alsoIn: ["data"],
+    description: "Turn CSV into a real .xlsx workbook with typed numbers and a frozen header row.", keywords: ["csv to xlsx", "convert csv excel"] }),
+  t({ slug: "xlsx-viewer", name: "XLSX viewer", icon: "table", engine: "spreadsheet", config: { mode: "view" }, inputs: ["XLSX"], outputs: [], alsoIn: ["data"],
+    description: "Open Excel workbooks and browse every sheet without Excel.", keywords: ["excel viewer", "open xlsx", "view spreadsheet"],
+    notes: ["Shows cell values (and cached formula results). Charts, pivot tables and macros are not displayed. Legacy .xls files are not supported."] }),
+  t({ slug: "pptx-to-text", name: "PPTX text extraction", icon: "presentation", engine: "office-extract", config: { mode: "pptx-text" }, inputs: ["PPTX"], outputs: ["TXT"],
+    description: "Extract slide text and speaker notes from PowerPoint .pptx files.", keywords: ["powerpoint to text", "slides text"] }),
+  t({ slug: "epub-reader", name: "EPUB reader", icon: "book", engine: "epub-reader", inputs: ["EPUB"], outputs: [],
+    description: "Read DRM-free EPUB books with a table of contents, adjustable text size and progress saving.", keywords: ["ebook reader", "read epub"],
+    notes: ["Books are displayed in a sandbox with scripts disabled. DRM-protected books cannot be opened."] }),
+  t({ slug: "find-and-replace", name: "Find and replace text", icon: "replace", engine: "find-replace",
+    description: "Find and replace with match case, whole-word and regular-expression options.", keywords: ["search replace", "substitute text"] }),
+  tx("text-cleaner", "Text cleaner", "clean", "eraser", "Remove invisible characters, smart quotes, extra whitespace and line-break noise from copied text.", ["clean text", "remove formatting", "zero width", "smart quotes"]),
+  st("line-counter", "Line counter", "lines", "list", "Count total, blank and non-blank lines.", ["count lines", "number of lines"]),
+  st("reading-time", "Reading time calculator", "reading", "clock", "Estimate reading and speaking time at adjustable words per minute.", ["read time", "speaking time", "reading time estimator"], { alsoIn: ["productivity"] }),
+  tx("html-to-text", "HTML to text", "html-to-text", "file-text", "Strip tags from HTML and keep readable text with sensible line breaks.", ["strip html", "remove tags"], { inputs: ["HTML"] }),
+  t({ slug: "text-to-pdf", name: "Text to PDF", icon: "file-output", engine: "doc-to-pdf", config: { from: "text" }, processing: "wasm", outputs: ["PDF"],
+    description: "Turn plain text into a paginated PDF with font, size and margin options.", keywords: ["txt to pdf", "convert text pdf"] }),
+  t({ slug: "docx-to-pdf", name: "DOCX to PDF", icon: "file-output", engine: "doc-to-pdf", config: { from: "docx" }, processing: "wasm", inputs: ["DOCX"], outputs: ["PDF"],
+    description: "Convert Word documents to PDF, keeping headings, paragraphs and lists.", keywords: ["word to pdf", "convert docx"],
+    status: "limited", statusNote: "Recreates the document's structure (headings, paragraphs, lists, table text) rather than its exact layout. Fonts, images and page design are not reproduced." }),
+  t({ slug: "text-to-speech", name: "Text to speech", icon: "volume-2", engine: "speech-synthesis", processing: "browser-api", outputs: [],
+    description: "Read text aloud using the voices installed in your browser and operating system.", keywords: ["tts", "read aloud", "speak text"],
+    status: "limited", statusNote: "Voices come from your browser and operating system. Some browsers offer online voices that send text to their vendor; voices marked as local stay on your device. Exporting speech as an audio file is not possible with this browser API." }),
+  t({ slug: "speech-to-text", name: "Speech to text", icon: "mic", engine: "speech-recognition", processing: "browser-api", inputs: ["Microphone"],
+    description: "Dictate text with your browser's speech recognition.", keywords: ["dictation", "voice typing", "transcribe"],
+    status: "limited", statusNote: "Works only in browsers that implement the Web Speech API (Chrome, Edge, Safari). In Chrome and Edge, audio is usually sent to the browser vendor's speech service, not processed on your device. Firefox does not support it." }),
+];
