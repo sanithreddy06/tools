@@ -45,7 +45,6 @@ export function SiteFooter() {
               <li><Link className="text-fg-muted hover:text-fg" href="/privacy">Privacy</Link></li>
               <li><Link className="text-fg-muted hover:text-fg" href="/contact">Contact</Link></li>
               <li><Link className="text-fg-muted hover:text-fg" href="/status">Tool status</Link></li>
-              <li><a className="text-fg-muted hover:text-fg" href={SITE.github} target="_blank" rel="noreferrer noopener">GitHub</a></li>
             </ul>
           </div>
         </div>

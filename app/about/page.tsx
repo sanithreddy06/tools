@@ -11,10 +11,10 @@ export default function AboutPage() {
     <ProsePage title="About" description={SITE.tagline}>
       <p>Saisanith Tools is a collection of {TOOLS.length} everyday utilities across {CATEGORIES.length} categories: PDF, images, audio, development, documents, data and more. Every tool is free, with no accounts, no adverts and no usage limits.</p>
       <h2>How it works</h2>
-      <p>The tools are web pages that do their work with your browser&apos;s own capabilities (JavaScript, WebAssembly, Canvas, Web Audio and Web Crypto). When you choose a file, it is read and processed on your device. There is no upload server, no database and no analytics.</p>
+      <p>The tools are web pages that do their work with your browser&apos;s own capabilities (JavaScript, WebAssembly, Canvas, Web Audio and Web Crypto). When you choose a file, it is read and processed on your device. There is no upload server and no database. The only statistics are cookieless page-view counts.</p>
       <p>A few tools depend on features that only some browsers have, such as HEIC decoding or on-device speech recognition. Each tool says so plainly, and the <Link href="/status">tool status page</Link> lists every limitation.</p>
       <h2>Open source</h2>
-      <p>The code is MIT-licensed and public on <a href={SITE.github} target="_blank" rel="noreferrer noopener">GitHub</a>. Third-party libraries and their licences are listed in the repository. Bug reports and contributions are welcome.</p>
+      <p>The code is open source under the MIT licence, and every third-party library it uses is open source too.</p>
       <h2>What it won&apos;t do</h2>
       <ul><li>Ask you to sign up or pay.</li><li>Show adverts or track you.</li><li>Send your files to a server or an AI service.</li></ul>
     </ProsePage>

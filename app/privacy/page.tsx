@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ProsePage } from "@/components/layout/prose-page";
-import { SITE } from "@/lib/site";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Privacy", description: "Saisanith Tools processes files in your browser. Nothing is uploaded, and there are no cookies, ads or accounts. Anonymous page-view counts only.", alternates: { canonical: "/privacy" } };
 
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       <h2>Hosting</h2>
       <p>The site is served as static files by its hosting provider, which may keep standard server logs (such as IP address and requested page) for security and reliability. Those logs never contain your files.</p>
       <h2>Contact</h2>
-      <p>Questions or concerns: open an issue on <a href={SITE.issues} target="_blank" rel="noreferrer noopener">GitHub</a>.</p>
+      <p>Questions or concerns: see the <Link href="/contact">contact page</Link>.</p>
     </ProsePage>
   );
 }
