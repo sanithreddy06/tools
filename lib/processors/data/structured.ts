@@ -1,4 +1,4 @@
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import { XMLParser, XMLBuilder, XMLValidator } from "fast-xml-parser";
 
 export function parseJson(text: string): unknown {
