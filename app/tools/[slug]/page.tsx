@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     keywords: t.keywords,
     alternates: { canonical: `/tools/${t.slug}` },
-    openGraph: { title: `${t.name} · ${SITE.name}`, description, url: `/tools/${t.slug}`, type: "website" },
+    openGraph: { title: `${t.name} · ${SITE.name}`, description, url: `/tools/${t.slug}`, type: "website", images: ["/og.png"] },
     robots: t.status === "unsupported" ? { index: false, follow: true } : undefined,
   };
 }
