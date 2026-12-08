@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import Link from "next/link";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Alert, Spinner } from "@/components/ui/feedback";
@@ -48,23 +49,13 @@ async function buildView(f: File, det: Detected | null): Promise<View> {
 export default function FilePreviewEngine(_: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
   const f = files[0];
-  const [det, setDet] = React.useState<Detected | null>(null);
-  const [view, setView] = React.useState<View | null>(null);
-  const [err, setErr] = React.useState("");
+  const res = useAsync(f ? async () => {
+    const head = new Uint8Array(await f.slice(0, 4096).arrayBuffer());
+    const det = (await detectFileType(f)) ?? sniffText(head, f.name);
+    return { det, view: await buildView(f, det) };
+  } : null, [f]);
+  const det = res.value?.det ?? null, view = res.value?.view ?? null, err = res.error ? errorMessage(res.error) : "";
   const url = useObjectUrl(view && ["image", "audio", "svg"].includes(view.kind) ? f : null);
-  React.useEffect(() => {
-    let live = true;
-    setView(null); setErr(""); setDet(null);
-    if (!f) return;
-    (async () => {
-      const head = new Uint8Array(await f.slice(0, 4096).arrayBuffer());
-      const d = (await detectFileType(f)) ?? sniffText(head, f.name);
-      if (!live) return;
-      setDet(d);
-      setView(await buildView(f, d));
-    })().catch((e) => live && setErr(errorMessage(e)));
-    return () => { live = false; };
-  }, [f]);
   return (
     <div className="space-y-4">
       <FileDrop files={files} onChange={setFiles} kinds={["any"]} label="any file" warnAbove={Infinity} />

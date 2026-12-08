@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useNow } from "@/hooks/use-now";
 import { Input, Label, Checkbox, Textarea } from "@/components/ui/field";
 import { Stat } from "@/components/ui/panel";
 import { BigResult, NumField, fmt, num } from "@/components/tools/calc-bits";
@@ -14,7 +15,7 @@ function DateField({ label, value, onChange }: { label: string; value: string; o
 }
 const Card = ({ children }: { children: React.ReactNode }) => <div className="space-y-4 rounded-lg border border-border bg-surface p-4">{children}</div>;
 const plural = (n: number, w: string) => `${fmt(n)} ${w}${Math.abs(n) === 1 ? "" : "s"}`;
-function useToday() { const [t, setT] = React.useState<YMD | null>(null); React.useEffect(() => setT(todayYMD()), []); return t; }
+function useToday() { const [t] = React.useState<YMD | null>(() => todayYMD()); return t; }
 
 function Age({ days }: { days?: boolean }) {
   const today = useToday();
@@ -91,10 +92,8 @@ function AddSub({ sign }: { sign: 1 | -1 }) {
 function Countdown() {
   const [target, setTarget] = React.useState("2027-01-01");
   const [time, setTime] = React.useState("00:00");
-  const [now, setNow] = React.useState<number | null>(null);
-  React.useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const now = useNow(1000);
   const a = parseYMD(target);
-  if (now === null) return null;
   const [hh, mm] = time.split(":").map(Number);
   const t = a ? new Date(a.y, a.m - 1, a.d, hh || 0, mm || 0).getTime() : NaN;
   let ms = t - now; const past = ms < 0; ms = Math.abs(ms);

@@ -17,9 +17,8 @@ function relative(ms: number): string {
 }
 
 export default function TimestampEngine(_: EngineProps) {
-  const zones = React.useMemo(listTimeZones, []);
-  const [zone, setZone] = React.useState("UTC");
-  React.useEffect(() => setZone(localZone()), []);
+  const zones = React.useMemo(() => listTimeZones(), []);
+  const [zone, setZone] = React.useState(() => localZone());
   const [now, setNow] = React.useState(() => Date.now());
   React.useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);

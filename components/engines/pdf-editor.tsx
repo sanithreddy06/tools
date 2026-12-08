@@ -68,13 +68,13 @@ function SignaturePad({ onDone }: { onDone: (png: Uint8Array, url: string, w: nu
 
 export default function PdfEditorEngine({ tool: def }: EngineProps) {
   const job = useJob<Blob>();
+  const [items, setItems] = React.useState<Item[]>([]);
   const { file, pdf, input } = usePdfInput(() => { job.reset(); setItems([]); });
   const doc = pdf.doc;
   const [tool, setTool] = React.useState<Tool>(TOOL_OF[cfg(def, "tool", "text")] ?? "text");
   const [pageN, setPageN] = React.useState(1);
   const [vp, setVp] = React.useState<PageViewport | null>(null);
   const [bg, setBg] = React.useState<string | null>(null);
-  const [items, setItems] = React.useState<Item[]>([]);
   const [sel, setSel] = React.useState<number | null>(null);
   const [colour, setColour] = React.useState("#c0392b");
   const [size, setSize] = React.useState(14);

@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Checkbox, Segmented, Textarea } from "@/components/ui/field";
 import { Alert, Spinner } from "@/components/ui/feedback";
@@ -14,26 +15,17 @@ export default function OfficeExtractEngine({ tool }: EngineProps) {
   const mode = cfg(tool, "mode", "docx-text") as "docx-text" | "docx-html" | "pptx-text";
   const pptx = mode === "pptx-text";
   const [files, setFiles] = React.useState<File[]>([]);
-  const [out, setOut] = React.useState<{ text: string; html?: string; warnings: string[] } | null>(null);
-  const [err, setErr] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
   const [notes, setNotes] = React.useState(true);
   const [images, setImages] = React.useState(true);
   const [view, setView] = React.useState<"preview" | "code">("preview");
-  React.useEffect(() => {
-    let live = true;
-    setOut(null); setErr("");
-    const f = files[0];
-    if (!f) return;
-    setBusy(true);
-    (async () => {
-      if (mode === "docx-text") return docxToText(f);
-      if (mode === "docx-html") { const r = await docxToHtml(f, { images }); const clean = sanitizeHtml(r.html); return { text: clean, html: clean, warnings: r.warnings }; }
-      const r = await pptxToText(f, { notes });
-      return { text: r.slides.map((s) => `--- Slide ${s.n} ---\n${s.text.join("\n")}${s.notes.length ? `\n\nNotes:\n${s.notes.join("\n")}` : ""}`).join("\n\n"), warnings: [] };
-    })().then((r) => live && setOut(r), (e) => live && setErr(errorMessage(e))).finally(() => live && setBusy(false));
-    return () => { live = false; };
-  }, [files, mode, notes, images]);
+  const f = files[0];
+  const res = useAsync(f ? async (): Promise<{ text: string; html?: string; warnings: string[] }> => {
+    if (mode === "docx-text") return docxToText(f);
+    if (mode === "docx-html") { const r = await docxToHtml(f, { images }); const clean = sanitizeHtml(r.html); return { text: clean, html: clean, warnings: r.warnings }; }
+    const r = await pptxToText(f, { notes });
+    return { text: r.slides.map((s) => `--- Slide ${s.n} ---\n${s.text.join("\n")}${s.notes.length ? `\n\nNotes:\n${s.notes.join("\n")}` : ""}`).join("\n\n"), warnings: [] };
+  } : null, [f, mode, notes, images]);
+  const out = res.value ?? null, busy = res.loading, err = res.error ? errorMessage(res.error) : "";
   const name = files[0] ? sanitizeFilename(baseName(files[0].name)) : "document";
   const isHtml = mode === "docx-html";
   const fullHtml = out?.html ? `<!doctype html>\n<html><head><meta charset="utf-8"><title>${name}</title></head>\n<body>\n${out.html}\n</body></html>\n` : "";

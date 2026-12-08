@@ -6,6 +6,7 @@ import { TextInputPane } from "@/components/tools/text-pane";
 import { Alert } from "@/components/ui/feedback";
 import { CopyButton } from "@/components/tools/common";
 import { KeyValue } from "@/components/ui/panel";
+import { useNow } from "@/hooks/use-now";
 import type { EngineProps } from "./types";
 
 const SAMPLE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFzaGEgUmFvIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzY0NTQ3MjAwLCJleHAiOjE3OTYwODMyMDB9.mI2yAfC0f4V7BH8tOx5PPgoJ0Kd7nkNPChRfgVb9WkA";
@@ -22,7 +23,7 @@ export default function JwtDecodeEngine(_: EngineProps) {
       return { ok: false as const, error: (e as Error).message };
     }
   }, [token]);
-  const now = Date.now() / 1000;
+  const now = useNow(1000) / 1000;
   const payload = res?.ok && res.d.payload && typeof res.d.payload === "object" ? (res.d.payload as Record<string, unknown>) : null;
 
   return (

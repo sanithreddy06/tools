@@ -30,8 +30,10 @@ export function GithubIcon({ className }: { className?: string }) {
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [open, setOpen] = React.useState(false);
-  React.useEffect(() => setOpen(false), [pathname]);
+  // The menu closes on navigation: it is only "open" for the page it was opened on.
+  const [openOn, setOpenOn] = React.useState<string | null>(null);
+  const open = openOn === pathname;
+  const setOpen = (v: boolean) => setOpenOn(v ? pathname : null);
   React.useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     if (!open) return;

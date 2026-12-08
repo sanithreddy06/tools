@@ -14,15 +14,15 @@ export default function StopwatchEngine(_: EngineProps) {
   const [start, setStart] = React.useState<number | null>(null);
   const [acc, setAcc] = React.useState(0);
   const [laps, setLaps] = React.useState<number[]>([]);
-  const [, tick] = React.useState(0);
+  const [now, setNow] = React.useState(0);
   React.useEffect(() => {
     if (start === null) return;
-    let raf = 0; const loop = () => { tick((x) => x + 1); raf = requestAnimationFrame(loop); };
+    let raf = 0; const loop = () => { setNow(performance.now()); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
   }, [start]);
-  const elapsed = acc + (start !== null ? performance.now() - start : 0);
-  const toggle = () => { if (start === null) setStart(performance.now()); else { setAcc(elapsed); setStart(null); } };
-  const lap = () => setLaps((l) => [elapsed, ...l]);
+  const elapsed = acc + (start !== null ? Math.max(0, now - start) : 0);
+  const toggle = () => { const t = performance.now(); if (start === null) { setStart(t); setNow(t); } else { setAcc(acc + (t - start)); setStart(null); } };
+  const lap = () => { if (start !== null) { const t = acc + (performance.now() - start); setLaps((l) => [t, ...l]); } };
   const reset = () => { setStart(null); setAcc(0); setLaps([]); };
   React.useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest("input,textarea,select,button")) return; if (e.code === "Space") { e.preventDefault(); toggle(); } if (e.key === "l") lap(); if (e.key === "r") reset(); };

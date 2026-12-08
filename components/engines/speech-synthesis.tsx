@@ -24,6 +24,7 @@ export default function SpeechSynthesisEngine(_: EngineProps) {
   const [pitch, setPitch] = React.useState(1);
   const [state, setState] = React.useState<"idle" | "speaking" | "paused">("idle");
   const [pos, setPos] = React.useState(0);
+  const [parts, setParts] = React.useState(0);
   const queue = React.useRef<string[]>([]);
   React.useEffect(() => {
     if (!supported) return;
@@ -43,7 +44,7 @@ export default function SpeechSynthesisEngine(_: EngineProps) {
     u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") setState("idle"); };
     speechSynthesis.speak(u);
   };
-  const play = () => { speechSynthesis.cancel(); queue.current = chunks(text); setPos(0); setState("speaking"); speakFrom(0); };
+  const play = () => { speechSynthesis.cancel(); queue.current = chunks(text); setParts(queue.current.length); setPos(0); setState("speaking"); speakFrom(0); };
   if (!supported) return <Alert tone="warning">This browser doesn&apos;t support speech synthesis. Try a recent Chrome, Edge, Safari or Firefox.</Alert>;
   return (
     <div className="space-y-4">
@@ -61,7 +62,7 @@ export default function SpeechSynthesisEngine(_: EngineProps) {
           : state === "paused" ? <Button variant="primary" onClick={() => { speechSynthesis.resume(); setState("speaking"); }}><Play /> Resume</Button>
           : <Button variant="primary" onClick={play} disabled={!text.trim() || !voice}><Play /> Speak</Button>}
         <Button variant="outline" onClick={() => { speechSynthesis.cancel(); setState("idle"); }} disabled={state === "idle"}><Square /> Stop</Button>
-        {state !== "idle" && <span className="text-sm text-fg-muted">Part {Math.min(pos + 1, queue.current.length)} of {queue.current.length}</span>}
+        {state !== "idle" && <span className="text-sm text-fg-muted">Part {Math.min(pos + 1, parts)} of {parts}</span>}
       </div>
       <p className="text-xs text-fg-muted">Browsers don&apos;t let web pages record their built-in voices, so audio can be played here but not downloaded.</p>
     </div>

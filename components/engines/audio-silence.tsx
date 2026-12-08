@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useDecodedAudio } from "@/components/audio/use-decoded";
 import { decodeAudio, duration, encode, fmtTime, type Pcm } from "@/lib/processors/audio/core";
 import { findSilence, removeSegments } from "@/lib/processors/audio/edit";
 import { FileDrop } from "@/components/upload/file-drop";
@@ -16,17 +17,15 @@ import type { EngineProps } from "./types";
 
 export default function AudioSilenceEngine(_: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
-  const [pcm, setPcm] = React.useState<Pcm | null>(null);
-  const [err, setErr] = React.useState(""); const [busy, setBusy] = React.useState(false);
+  const { pcm, err, busy } = useDecodedAudio(files[0]);
   const [thr, setThr] = React.useState(-45); const [min, setMin] = React.useState(0.5); const [keep, setKeep] = React.useState(0.2);
   const [fmt, setFmt] = React.useState<"wav" | "mp3">("mp3");
   const job = useJob<{ blob: Blob; len: number }>();
-  React.useEffect(() => { setPcm(null); setErr(""); job.reset(); if (!files[0]) return; setBusy(true); decodeAudio(files[0]).then(setPcm).catch((e) => setErr(e.message)).finally(() => setBusy(false)); }, [files]); // eslint-disable-line react-hooks/exhaustive-deps
   const segs = React.useMemo(() => (pcm ? findSilence(pcm, thr, min) : []), [pcm, thr, min]);
   const total = segs.reduce((s, x) => s + x.end - x.start, 0);
   return (
     <div className="space-y-4">
-      <FileDrop files={files} onChange={setFiles} kinds={["audio"]} accept="audio/*" label="an audio file" />
+      <FileDrop files={files} onChange={(f) => { setFiles(f); job.reset(); }} kinds={["audio"]} accept="audio/*" label="an audio file" />
       {busy && <p className="flex items-center gap-2 text-sm text-fg-muted"><Spinner /> Decoding…</p>}
       {err && <Alert tone="danger">{err}</Alert>}
       {pcm && files[0] && (

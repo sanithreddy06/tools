@@ -7,59 +7,51 @@ import { Select } from "@/components/ui/field";
 import { Alert, Spinner } from "@/components/ui/feedback";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { errorMessage } from "@/hooks/use-job";
+import { useAsync } from "@/hooks/use-async";
 import { openEpub, resolvePath, type Epub } from "@/lib/processors/document/epub";
 import { sanitizeHtml } from "@/lib/processors/code/sanitize";
 import type { EngineProps } from "./types";
 
 export default function EpubReaderEngine(_: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
-  const [book, setBook] = React.useState<Epub | null>(null);
-  const [err, setErr] = React.useState("");
-  const [idx, setIdx] = React.useState(0);
-  const [html, setHtml] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
   const [fontSize, setFontSize] = useLocalStore("epub-font", 18);
   const [positions, setPositions] = useLocalStore<Record<string, number>>("epub-positions", {});
-  const urls = React.useRef<string[]>([]);
   const view = React.useRef<HTMLDivElement>(null);
-  const bookKey = files[0] ? `${files[0].name}:${files[0].size}` : "";
+  const file = files[0];
+  const bookKey = file ? `${file.name}:${file.size}` : "";
+  const bookRes = useAsync(file ? async () => {
+    const b = await openEpub(file);
+    if (!b.chapters.length) { await b.close(); throw new Error("This book has no readable chapters."); }
+    return b;
+  } : null, [file], (b) => void b.close());
+  const book: Epub | null = bookRes.value ?? null;
+  // Chapter index belongs to the open book; a newly opened book resumes from its saved place.
+  const [nav, setNav] = React.useState<{ key: string; i: number }>({ key: "", i: 0 });
+  const idx = book ? Math.min(nav.key === bookKey ? nav.i : positions[bookKey] ?? 0, book.chapters.length - 1) : 0;
+  const setIdx = (i: number) => { setNav({ key: bookKey, i }); setPositions((p) => ({ ...p, [bookKey]: i })); };
 
-  React.useEffect(() => {
-    let live = true, opened: Epub | null = null;
-    setBook(null); setErr(""); setHtml("");
-    if (!files[0]) return;
-    setLoading(true);
-    openEpub(files[0]).then((b) => { opened = b; if (!live) return; if (!b.chapters.length) throw new Error("This book has no readable chapters."); setBook(b); setIdx(Math.min(positions[bookKey] ?? 0, b.chapters.length - 1)); })
-      .catch((e) => live && setErr(errorMessage(e))).finally(() => live && setLoading(false));
-    return () => { live = false; opened?.close(); };
-  }, [files]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  React.useEffect(() => {
-    if (!book) return;
-    let live = true;
-    setLoading(true);
-    (async () => {
-      const ch = book.chapters[idx];
-      const raw = (await (await book.read(ch.href))?.text()) ?? "";
-      const doc = new DOMParser().parseFromString(raw, raw.includes("xmlns") ? "application/xhtml+xml" : "text/html");
-      const body = doc.querySelector("parsererror") ? new DOMParser().parseFromString(raw, "text/html").body : (doc.body ?? doc.documentElement);
-      // Swap images inside the book for local blob URLs; nothing is fetched from the network.
-      urls.current.forEach(URL.revokeObjectURL); urls.current = [];
-      for (const img of Array.from(body.querySelectorAll("img, image"))) {
-        const attr = img.tagName.toLowerCase() === "image" ? (img.getAttribute("href") ? "href" : "xlink:href") : "src";
-        const src = img.getAttribute(attr) ?? "";
-        const blob = /^(https?:|data:)/i.test(src) ? null : await book.read(resolvePath(ch.href, src));
-        if (blob) { const u = URL.createObjectURL(blob); urls.current.push(u); const out = doc.createElement("img"); out.setAttribute("src", `#epub-img-${urls.current.length - 1}`); out.setAttribute("alt", img.getAttribute("alt") ?? ""); img.replaceWith(out); }
-        else img.remove();
-      }
-      // DOMPurify drops blob: URLs, so images carry placeholders that are swapped back after sanitising.
-      const clean = sanitizeHtml(body.innerHTML).replace(/src="#epub-img-(\d+)"/g, (_, n) => `src="${urls.current[+n]}"`);
-      if (live) { setHtml(clean); view.current?.scrollTo({ top: 0 }); }
-    })().catch((e) => live && setErr(errorMessage(e))).finally(() => live && setLoading(false));
-    setPositions((p) => ({ ...p, [bookKey]: idx }));
-    return () => { live = false; };
-  }, [book, idx]); // eslint-disable-line react-hooks/exhaustive-deps
-  React.useEffect(() => () => urls.current.forEach(URL.revokeObjectURL), []);
+  const chapter = useAsync(book ? async () => {
+    const ch = book.chapters[idx];
+    const raw = (await (await book.read(ch.href))?.text()) ?? "";
+    const doc = new DOMParser().parseFromString(raw, raw.includes("xmlns") ? "application/xhtml+xml" : "text/html");
+    const body = doc.querySelector("parsererror") ? new DOMParser().parseFromString(raw, "text/html").body : (doc.body ?? doc.documentElement);
+    // Swap images inside the book for local blob URLs; nothing is fetched from the network.
+    const urls: string[] = [];
+    for (const img of Array.from(body.querySelectorAll("img, image"))) {
+      const attr = img.tagName.toLowerCase() === "image" ? (img.getAttribute("href") ? "href" : "xlink:href") : "src";
+      const src = img.getAttribute(attr) ?? "";
+      const blob = /^(https?:|data:)/i.test(src) ? null : await book.read(resolvePath(ch.href, src));
+      if (blob) { urls.push(URL.createObjectURL(blob)); const out = doc.createElement("img"); out.setAttribute("src", `#epub-img-${urls.length - 1}`); out.setAttribute("alt", img.getAttribute("alt") ?? ""); img.replaceWith(out); }
+      else img.remove();
+    }
+    // DOMPurify drops blob: URLs, so images carry placeholders that are swapped back after sanitising.
+    const html = sanitizeHtml(body.innerHTML).replace(/src="#epub-img-(\d+)"/g, (_, n) => `src="${urls[+n]}"`);
+    return { html, urls };
+  } : null, [book, idx], (c) => c.urls.forEach(URL.revokeObjectURL));
+  const html = chapter.value?.html ?? "";
+  React.useEffect(() => { view.current?.scrollTo({ top: 0 }); }, [html]);
+  const err = bookRes.error ? errorMessage(bookRes.error) : chapter.error ? errorMessage(chapter.error) : "";
+  const loading = bookRes.loading || chapter.loading;
 
   const onClick = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
@@ -72,9 +64,9 @@ export default function EpubReaderEngine(_: EngineProps) {
     if (i >= 0) setIdx(i);
   };
   React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (!book || (e.target as HTMLElement).closest("input, textarea, select")) return; if (e.key === "ArrowRight") setIdx((i) => Math.min(book.chapters.length - 1, i + 1)); if (e.key === "ArrowLeft") setIdx((i) => Math.max(0, i - 1)); };
+    const onKey = (e: KeyboardEvent) => { if (!book || (e.target as HTMLElement).closest("input, textarea, select")) return; if (e.key === "ArrowRight") setIdx(Math.min(book.chapters.length - 1, idx + 1)); if (e.key === "ArrowLeft") setIdx(Math.max(0, idx - 1)); };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
-  }, [book]);
+  }, [book, idx]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="space-y-4">

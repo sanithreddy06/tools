@@ -5,6 +5,7 @@ import { decodeAudio, duration, encode, fmtTime, peak, db, fmtDb, type Pcm } fro
 import { channels, cut, fade, gain, normalize, pitchShift, reverse, speed, trim, type ChannelOp } from "@/lib/processors/audio/edit";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Waveform, usePcmPlayer } from "@/components/audio/waveform";
+import { useDecodedAudio } from "@/components/audio/use-decoded";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Segmented, Slider } from "@/components/ui/field";
 import { Alert, Spinner } from "@/components/ui/feedback";
@@ -17,10 +18,14 @@ import { cfg, type EngineProps } from "./types";
 export default function AudioEditEngine({ tool }: EngineProps) {
   const mode = cfg(tool, "mode", "trim");
   const [files, setFiles] = React.useState<File[]>([]);
-  const [pcm, setPcm] = React.useState<Pcm | null>(null);
-  const [err, setErr] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
-  const [sel, setSel] = React.useState<[number, number] | null>(null);
+  const dec = useDecodedAudio(files[0]);
+  const pcm = dec.pcm, loading = dec.busy;
+  const [actionErr, setErr] = React.useState("");
+  const err = dec.err || actionErr;
+  // The selection belongs to the decoded audio it was made on; new audio starts with a default range.
+  const [selState, setSelState] = React.useState<{ pcm: Pcm | null; v: [number, number] | null }>({ pcm: null, v: null });
+  const sel: [number, number] | null = pcm ? (selState.pcm === pcm ? selState.v : (() => { const d = duration(pcm); return [Math.min(d * 0.1, 5), Math.max(Math.min(d * 0.9, d - 1), d * 0.5)] as [number, number]; })()) : null;
+  const setSel = (v: [number, number] | null) => setSelState({ pcm, v });
   const [cutMode, setCutMode] = React.useState<"keep" | "remove">("keep");
   const [dB, setDB] = React.useState(6);
   const [limit, setLimit] = React.useState(true);
@@ -31,16 +36,13 @@ export default function AudioEditEngine({ tool }: EngineProps) {
   const [fi, setFi] = React.useState("2"); const [fo, setFo] = React.useState("3");
   const [curve, setCurve] = React.useState<"linear" | "exp">("linear");
   const [fmt, setFmt] = React.useState<"mp3" | "wav" | "ogg">("mp3");
-  const [result, setResult] = React.useState<Pcm | null>(null);
+  const [resultState, setResultState] = React.useState<{ key: string; src: Pcm | null; pcm: Pcm } | null>(null);
   const job = useJob<Blob>();
+    // A preview is only valid for the exact options it was made with.
+  const optsKey = JSON.stringify([sel, cutMode, dB, limit, factor, semi, chOp, target, fi, fo, curve, mode]);
+  const result = resultState?.key === optsKey && resultState.src === pcm ? resultState.pcm : null;
+  const setResult = (r: Pcm) => setResultState({ key: optsKey, src: pcm, pcm: r });
   const src = usePcmPlayer(pcm), out = usePcmPlayer(result);
-  React.useEffect(() => {
-    setPcm(null); setResult(null); setErr(""); job.reset();
-    if (!files[0]) return;
-    setLoading(true);
-    decodeAudio(files[0]).then((p) => { setPcm(p); const d = duration(p); setSel([Math.min(d * 0.1, 5), Math.max(Math.min(d * 0.9, d - 1), d * 0.5)]); }).catch((e) => setErr(errorMessage(e))).finally(() => setLoading(false));
-  }, [files]); // eslint-disable-line react-hooks/exhaustive-deps
-  React.useEffect(() => { setResult(null); }, [sel, cutMode, dB, limit, factor, semi, chOp, target, fi, fo, curve]);
   const dur = pcm ? duration(pcm) : 0;
   const apply = (): Pcm => {
     const p = pcm!;
@@ -64,7 +66,7 @@ export default function AudioEditEngine({ tool }: EngineProps) {
   const pk = pcm ? peak(pcm) : 0;
   return (
     <div className="space-y-4">
-      <FileDrop files={files} onChange={setFiles} kinds={["audio"]} accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm" label="an audio file" />
+      <FileDrop files={files} onChange={(f) => { setFiles(f); job.reset(); }} kinds={["audio"]} accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm" label="an audio file" />
       {loading && <p className="flex items-center gap-2 text-sm text-fg-muted"><Spinner /> Decoding audio…</p>}
       {err && <Alert tone="danger">{err}</Alert>}
       {pcm && (

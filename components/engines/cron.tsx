@@ -12,9 +12,8 @@ const PRESETS = [
 
 export default function CronEngine(_: EngineProps) {
   const [expr, setExpr] = React.useState("0 9 * * 1-5");
-  const zones = React.useMemo(listTimeZones, []);
-  const [zone, setZone] = React.useState("UTC");
-  React.useEffect(() => setZone(localZone()), []);
+  const zones = React.useMemo(() => listTimeZones(), []);
+  const [zone, setZone] = React.useState(() => localZone());
   const [res, setRes] = React.useState<{ text?: string; next?: Date[]; error?: string }>({});
 
   React.useEffect(() => {

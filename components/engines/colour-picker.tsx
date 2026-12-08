@@ -13,8 +13,7 @@ interface EyeDropperCtor { new (): { open: () => Promise<{ sRGBHex: string }> } 
 export default function ColourPickerEngine(_: EngineProps) {
   const [v, setV] = React.useState("#1f7a5c");
   const [saved, setSaved] = useLocalStore<string[]>("picker-saved", []);
-  const [hasDropper, setHasDropper] = React.useState(false);
-  React.useEffect(() => setHasDropper("EyeDropper" in window), []);
+  const [hasDropper] = React.useState(() => typeof window !== "undefined" && "EyeDropper" in window);
   const c = parseColour(v);
   const hsl = c ? rgbToHsl(c) : { h: 0, s: 0, l: 0, a: 1 };
   const setHsl = (p: Partial<typeof hsl>) => setV(rgbToHex(hslToRgb({ ...hsl, ...p })));

@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useDecodedAudio } from "@/components/audio/use-decoded";
 import { Pause, Play, ImageDown } from "lucide-react";
 import { decodeAudio, duration, fmtTime, type Pcm } from "@/lib/processors/audio/core";
 import { FileDrop } from "@/components/upload/file-drop";
@@ -15,13 +16,11 @@ import type { EngineProps } from "./types";
 
 export default function AudioWaveformEngine(_: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
-  const [pcm, setPcm] = React.useState<Pcm | null>(null);
-  const [err, setErr] = React.useState(""); const [busy, setBusy] = React.useState(false);
+  const { pcm, err, busy } = useDecodedAudio(files[0]);
   const [zoom, setZoom] = React.useState(1);
   const [colour, setColour] = React.useState("#1f7a5c"); const [bg, setBg] = React.useState("#ffffff");
   const [style, setStyle] = React.useState<"wave" | "bars">("wave");
   const player = usePcmPlayer(pcm);
-  React.useEffect(() => { setPcm(null); setErr(""); if (!files[0]) return; setBusy(true); decodeAudio(files[0]).then(setPcm).catch((e) => setErr(e.message)).finally(() => setBusy(false)); }, [files]);
   const exportPng = async () => {
     if (!pcm) return;
     const W = 2400, H = 400, c = document.createElement("canvas"); c.width = W; c.height = H;

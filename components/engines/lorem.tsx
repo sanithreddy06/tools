@@ -25,8 +25,7 @@ export default function LoremEngine(_: EngineProps) {
   const [lead, setLead] = React.useState(true);
   const [html, setHtml] = React.useState(false);
   const [seed, setSeed] = React.useState(0);
-  const [items, setItems] = React.useState<string[]>([]);
-  React.useEffect(() => {
+  const items = React.useMemo(() => {
     const n = Math.min(500, Math.max(1, Math.floor(num(count) || 1)));
     let out: string[];
     if (unit === "words") { const w = words(n); out = [cap(w.join(" ")) + "."]; }
@@ -34,8 +33,8 @@ export default function LoremEngine(_: EngineProps) {
     else if (unit === "list") out = Array.from({ length: n }, () => cap(words(2 + randomInt(5)).join(" ")));
     else out = Array.from({ length: n }, para);
     if (lead && unit !== "list") { const first = out[0]; const rest = first.replace(/^[^.]*\./, ""); out[0] = unit === "words" ? `${LEAD.split(" ").slice(0, n).join(" ").replace(/,$/, "")}.` : `${LEAD}.${rest}`; }
-    setItems(out);
-  }, [unit, count, lead, seed]);
+    return out;
+  }, [unit, count, lead, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const text = html
     ? unit === "list" ? `<ul>\n${items.map((i) => `  <li>${i}</li>`).join("\n")}\n</ul>` : items.map((p) => `<p>${p}</p>`).join("\n\n")
     : unit === "list" ? items.map((i) => `• ${i}`).join("\n") : items.join("\n\n");

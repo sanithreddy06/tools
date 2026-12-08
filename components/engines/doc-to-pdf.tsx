@@ -7,6 +7,7 @@ import { Checkbox, Field, Input, Segmented, Select, Textarea } from "@/component
 import { Alert, Spinner } from "@/components/ui/feedback";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob, errorMessage } from "@/hooks/use-job";
+import { useAsync } from "@/hooks/use-async";
 import { markdownToSafeHtml, sanitizeHtml } from "@/lib/processors/code/sanitize";
 import { textToPdf, unsupportedChars } from "@/lib/processors/pdf/layout";
 import { printHtml, escapeHtml } from "@/lib/files/print";
@@ -21,9 +22,6 @@ export default function DocToPdfEngine({ tool }: EngineProps) {
   const [src, setSrc] = React.useState<"file" | "type">(from === "docx" ? "file" : "type");
   const [files, setFiles] = React.useState<File[]>([]);
   const [text, setText] = React.useState("");
-  const [html, setHtml] = React.useState("");
-  const [loadErr, setLoadErr] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
   const [size, setSize] = React.useState("A4");
   const [landscape, setLandscape] = React.useState(false);
   const [font, setFont] = React.useState("11");
@@ -32,29 +30,23 @@ export default function DocToPdfEngine({ tool }: EngineProps) {
   const [numbers, setNumbers] = React.useState(true);
   const job = useJob<{ name: string; blob: Blob }>();
 
-  React.useEffect(() => {
-    const f = files[0];
-    if (!f || src !== "file") return;
-    setLoadErr("");
-    if (from === "docx") {
-      setLoading(true);
-      import("@/lib/processors/document/office").then((m) => m.docxToHtml(f)).then((r) => setHtml(sanitizeHtml(r.html)), (e) => setLoadErr(errorMessage(e))).finally(() => setLoading(false));
-    } else f.text().then(setText);
-  }, [files, src, from]);
-  React.useEffect(() => {
-    if (from === "docx" || from === "text") return;
-    let live = true;
-    const t = setTimeout(async () => { const h = from === "markdown" ? await markdownToSafeHtml(text) : sanitizeHtml(text); if (live) setHtml(h); }, 150);
-    return () => { live = false; clearTimeout(t); };
-  }, [text, from]);
-  React.useEffect(() => { job.reset(); }, [text, html, size, landscape, font, mono, title, numbers]); // eslint-disable-line react-hooks/exhaustive-deps
+  const docxFile = from === "docx" ? files[0] : undefined;
+  const docx = useAsync(docxFile ? async () => sanitizeHtml((await (await import("@/lib/processors/document/office")).docxToHtml(docxFile)).html) : null, [docxFile]);
+  const rendered = useAsync(from === "markdown" || from === "html" ? async () => (from === "markdown" ? markdownToSafeHtml(text) : sanitizeHtml(text)) : null, [text, from]);
+  const html = (from === "docx" ? docx.value : rendered.value) ?? "";
+  const loading = docx.loading;
+  const loadErr = docx.error ? errorMessage(docx.error) : "";
+  const pickFiles = (f: File[]) => { setFiles(f); if (f[0] && from !== "docx") f[0].text().then(setText); };
+  // A created PDF is only shown while the inputs that produced it are unchanged.
+  const optsKey = JSON.stringify([text, html.length, size, landscape, font, mono, title, numbers, files[0]?.name]);
+  const [doneKey, setDoneKey] = React.useState("");
 
   const plain = from === "text";
   const content = plain ? text : html;
   const sample = plain ? text : (typeof document !== "undefined" && html ? new DOMParser().parseFromString(html, "text/html").body.textContent ?? "" : "");
   const bad = React.useMemo(() => unsupportedChars(sample + title), [sample, title]);
   const name = files[0] && src === "file" ? sanitizeFilename(baseName(files[0].name)) : "document";
-  const run = () => job.run(async () => {
+  const run = () => { setDoneKey(optsKey); return job.run(async () => {
     const opts = { pageSize: size, landscape, fontSize: Number(font), title: title || undefined, pageNumbers: numbers };
     if (plain) return { name: `${name}.pdf`, blob: await textToPdf(text, { ...opts, mono }) };
     const { htmlToBlocks } = await import("@/lib/processors/pdf/html-blocks");
@@ -63,14 +55,14 @@ export default function DocToPdfEngine({ tool }: EngineProps) {
     if (title) blocks.unshift({ type: "heading", level: 1, runs: [{ text: title, style: "b" }] });
     if (!blocks.length) throw new Error("There's no text to put in the PDF.");
     return { name: `${name}.pdf`, blob: await richToPdf(blocks, opts) };
-  });
+  }); };
   const print = () => printHtml((title ? `<h1>${escapeHtml(title)}</h1>` : "") + (plain ? `<pre style="white-space:pre-wrap;${mono ? "" : "font-family:inherit;background:none;padding:0"}">${escapeHtml(text)}</pre>` : html), { title: title || name, landscape, pageSize: size, css: `html{font-size:${font}pt}` });
 
   return (
     <div className="space-y-4">
       {from !== "docx" && <Segmented label="Input" value={src} onChange={setSrc} options={[{ value: "type", label: "Type or paste" }, { value: "file", label: "Open file" }]} />}
       {src === "file"
-        ? <FileDrop files={files} onChange={setFiles} kinds={from === "docx" ? ["docx"] : ["text", "any"]} accept={ACCEPT[from]} label={from === "docx" ? "a Word .docx file" : `a ${from === "markdown" ? "Markdown" : from === "html" ? "HTML" : "text"} file`} />
+        ? <FileDrop files={files} onChange={pickFiles} kinds={from === "docx" ? ["docx"] : ["text", "any"]} accept={ACCEPT[from]} label={from === "docx" ? "a Word .docx file" : `a ${from === "markdown" ? "Markdown" : from === "html" ? "HTML" : "text"} file`} />
         : <Textarea rows={12} value={text} onChange={(e) => setText(e.target.value)} className="font-mono text-xs" placeholder={from === "markdown" ? "# Heading\n\nSome **bold** text and a list:\n\n- one\n- two" : from === "html" ? "<h1>Hello</h1><p>Paragraph</p>" : "Type or paste text…"} aria-label="Document source" />}
       {loading && <p className="flex items-center gap-2 text-sm text-fg-muted"><Spinner /> Reading document…</p>}
       {loadErr && <Alert tone="danger">{loadErr}</Alert>}
@@ -90,8 +82,8 @@ export default function DocToPdfEngine({ tool }: EngineProps) {
             <Button variant={bad.length ? "primary" : "outline"} onClick={print}><Printer /> Print / Save as PDF</Button>
           </div>
           <p className="text-xs text-fg-muted">{plain ? "Long lines wrap automatically. A form-feed character starts a new page." : "Create PDF rebuilds headings, paragraphs, lists, quotes, code and table text with standard fonts; images and custom styling aren't included. Print / Save as PDF keeps images and uses your browser's layout."}</p>
-          <JobStatus state={job.state} onCancel={job.cancel} />
-          {job.state.status === "done" && <ResultCard name={job.state.result.name} blob={job.state.result.blob} />}
+          {doneKey === optsKey && <JobStatus state={job.state} onCancel={job.cancel} />}
+          {job.state.status === "done" && doneKey === optsKey && <ResultCard name={job.state.result.name} blob={job.state.result.blob} />}
         </>
       )}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { formatBytes } from "@/lib/files/format";
 import { cfg, type EngineProps } from "./types";
 
 const PAGE_ROWS = 64;
+const EMPTY = new Uint8Array();
 
 /** Parses "4F 67 67", "0x4f6767" or quoted text into bytes for searching. */
 export function parseNeedle(q: string, asText: boolean): Uint8Array | null {
@@ -25,20 +27,14 @@ export default function HexViewerEngine({ tool }: EngineProps) {
   const f = files[0];
   const [width, setWidth] = React.useState(binary ? 8 : 16);
   const [offset, setOffset] = React.useState(0);
-  const [bytes, setBytes] = React.useState<Uint8Array>(new Uint8Array());
   const [jump, setJump] = React.useState("");
   const [q, setQ] = React.useState("");
   const [qText, setQText] = React.useState<"hex" | "text">("hex");
   const [found, setFound] = React.useState<{ at: number; len: number } | null>(null);
   const [msg, setMsg] = React.useState("");
   const page = width * PAGE_ROWS;
-  React.useEffect(() => { setOffset(0); setFound(null); setMsg(""); }, [f]);
-  React.useEffect(() => {
-    let live = true;
-    if (!f) { setBytes(new Uint8Array()); return; }
-    f.slice(offset, offset + page).arrayBuffer().then((b) => live && setBytes(new Uint8Array(b)));
-    return () => { live = false; };
-  }, [f, offset, page]);
+  const pageRes = useAsync(f ? async () => new Uint8Array(await f.slice(offset, offset + page).arrayBuffer()) : null, [f, offset, page]);
+  const bytes = pageRes.value ?? EMPTY;
   const go = (o: number) => setOffset(Math.max(0, Math.min(Math.floor(o / width) * width, Math.max(0, Math.floor((f!.size - 1) / width) * width))));
   const search = async (from: number) => {
     const needle = parseNeedle(q, qText === "text");
@@ -62,7 +58,7 @@ export default function HexViewerEngine({ tool }: EngineProps) {
   const ascii = (b: number) => (b >= 32 && b < 127 ? String.fromCharCode(b) : "·");
   return (
     <div className="space-y-4">
-      <FileDrop files={files} onChange={setFiles} kinds={["any"]} label="any file" warnAbove={Infinity} />
+      <FileDrop files={files} onChange={(fs) => { setFiles(fs); setOffset(0); setFound(null); setMsg(""); }} kinds={["any"]} label="any file" warnAbove={Infinity} />
       {f && (
         <>
           <div className="flex flex-wrap items-end gap-3">

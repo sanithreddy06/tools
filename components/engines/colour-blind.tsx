@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
+import { errorMessage } from "@/hooks/use-job";
 import { CVD, cvdLut, parseColour, rgbToHex, simulateCvd } from "@/lib/processors/colour/colour";
 import { canvasToBlob, ctx2d, drawToCanvas, loadImage } from "@/lib/processors/image/canvas";
 import { Segmented } from "@/components/ui/field";
@@ -36,17 +38,10 @@ async function simulateImage(file: File, kind: string): Promise<Blob> {
 function ImageMode() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [kind, setKind] = React.useState<string>("deuteranopia");
-  const [out, setOut] = React.useState<Blob | null>(null);
-  const [busy, setBusy] = React.useState(false);
-  const [err, setErr] = React.useState("");
+  const sim = useAsync(files[0] ? () => simulateImage(files[0], kind) : null, [files, kind]);
+  const out = sim.value ?? null, busy = sim.loading, err = sim.error ? errorMessage(sim.error) : "";
   const src = useObjectUrl(files[0]);
   const dst = useObjectUrl(out);
-  React.useEffect(() => {
-    if (!files[0]) return;
-    let live = true; setBusy(true); setErr("");
-    simulateImage(files[0], kind).then((b) => live && setOut(b)).catch((e) => live && setErr(e.message)).finally(() => live && setBusy(false));
-    return () => { live = false; };
-  }, [files, kind]);
   return (
     <div className="space-y-4">
       <FileDrop files={files} onChange={setFiles} kinds={["raster", "svg"]} accept="image/*" label="an image" />

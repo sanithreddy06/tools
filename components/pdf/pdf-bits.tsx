@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { Lock } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { openPdfjs, PasswordRequiredError, renderPage } from "@/lib/processors/pdf/core";
@@ -10,24 +11,15 @@ import { cn } from "@/lib/utils/cn";
 
 /** Opens a PDF with pdf.js, asking for a password when needed. */
 export function usePdfjs(file: File | undefined) {
-  const [doc, setDoc] = React.useState<PDFDocumentProxy | null>(null);
-  const [needPassword, setNeedPassword] = React.useState<false | "ask" | "wrong">(false);
-  const [password, setPassword] = React.useState<string | undefined>();
-  const [error, setError] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
-  React.useEffect(() => { setPassword(undefined); setNeedPassword(false); }, [file]);
-  React.useEffect(() => {
-    setDoc(null); setError("");
-    if (!file) return;
-    let live = true; let opened: PDFDocumentProxy | null = null;
-    setLoading(true);
-    openPdfjs(file, password)
-      .then((d) => { opened = d; if (live) { setDoc(d); setNeedPassword(false); } else void d.loadingTask.destroy(); })
-      .catch((e) => { if (!live) return; if (e instanceof PasswordRequiredError) setNeedPassword(e.wrong ? "wrong" : "ask"); else setError(e.message); })
-      .finally(() => live && setLoading(false));
-    return () => { live = false; void opened?.loadingTask.destroy(); };
-  }, [file, password]);
-  return { doc, needPassword, setPassword, password, error, loading };
+  // The password belongs to the file it was entered for; a new file starts without one.
+  const [pw, setPw] = React.useState<{ file?: File; value?: string }>({});
+  const password = pw.file === file ? pw.value : undefined;
+  const setPassword = React.useCallback((value: string | undefined) => setPw({ file, value }), [file]);
+  const res = useAsync(file ? () => openPdfjs(file, password) : null, [file, password], (d) => void d.loadingTask.destroy());
+  const err = res.error;
+  const needPassword: false | "ask" | "wrong" = err instanceof PasswordRequiredError ? (err.wrong ? "wrong" : "ask") : false;
+  const error = err && !(err instanceof PasswordRequiredError) ? (err as Error).message ?? String(err) : "";
+  return { doc: (res.value ?? null) as PDFDocumentProxy | null, needPassword, setPassword, password, error, loading: res.loading };
 }
 
 export function PasswordPrompt({ wrong, onSubmit }: { wrong?: boolean; onSubmit: (p: string) => void }) {

@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { loadPdf } from "@/lib/processors/pdf/core";
 import { mm, nameSize, sizeBreakdown } from "@/lib/processors/pdf/analyse";
 import { usePdfInput } from "@/components/pdf/use-pdf-file";
@@ -15,27 +16,18 @@ interface PageRow { n: number; w: number; h: number; rot: number }
 export default function PdfAnalyseEngine({ tool }: EngineProps) {
   const mode = cfg(tool, "mode", "pages");
   const { file, pdf, input } = usePdfInput();
-  const [rows, setRows] = React.useState<PageRow[]>([]);
-  const [size, setSize] = React.useState<Awaited<ReturnType<typeof sizeBreakdown>> | null>(null);
-  const [err, setErr] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  React.useEffect(() => {
-    setRows([]); setSize(null); setErr("");
-    if (!pdf.doc || !file) return;
-    let live = true; setBusy(true);
-    (async () => {
-      if (mode === "pages") {
-        const out: PageRow[] = [];
-        for (let i = 1; i <= pdf.doc!.numPages; i++) { const p = await pdf.doc!.getPage(i); const v = p.getViewport({ scale: 1 }); out.push({ n: i, w: v.width, h: v.height, rot: p.rotate }); }
-        if (live) setRows(out);
-      } else {
-        const d = await loadPdf(file, { password: pdf.password });
-        const r = await sizeBreakdown(d);
-        if (live) setSize(r);
-      }
-    })().catch((e) => live && setErr(e.message)).finally(() => live && setBusy(false));
-    return () => { live = false; };
-  }, [pdf.doc, file, mode, pdf.password]);
+  const doc = pdf.doc;
+  const res = useAsync(doc && file ? async () => {
+    if (mode === "pages") {
+      const out: PageRow[] = [];
+      for (let i = 1; i <= doc.numPages; i++) { const p = await doc.getPage(i); const v = p.getViewport({ scale: 1 }); out.push({ n: i, w: v.width, h: v.height, rot: p.rotate }); }
+      return { rows: out, size: null };
+    }
+    const d = await loadPdf(file, { password: pdf.password });
+    return { rows: [] as PageRow[], size: await sizeBreakdown(d) };
+  } : null, [doc, file, mode, pdf.password]);
+  const rows = React.useMemo(() => res.value?.rows ?? [], [res.value]);
+  const size = res.value?.size ?? null, busy = res.loading, err = res.error ? (res.error as Error).message : "";
   const groups = React.useMemo(() => { const m = new Map<string, number>(); rows.forEach((r) => { const k = `${nameSize(r.w, r.h)} · ${mm(r.w)}×${mm(r.h)} mm`; m.set(k, (m.get(k) ?? 0) + 1); }); return [...m.entries()]; }, [rows]);
   const total = size?.rows.reduce((s, r) => s + r.bytes, 0) ?? 0;
   return (

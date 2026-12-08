@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useNow } from "@/hooks/use-now";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/field";
@@ -30,7 +31,8 @@ export default function TimerEngine(_: EngineProps) {
     }, 200);
     return () => clearInterval(t);
   }, [end, sound]);
-  const remaining = end !== null ? Math.max(0, end - Date.now()) : left ?? total;
+  const now = useNow(200, end !== null);
+  const remaining = end !== null ? Math.max(0, end - now) : left ?? total;
   React.useEffect(() => { document.title = end !== null ? `${clock(remaining, false)} · Timer` : document.title.replace(/^.*· Timer$/, "Timer"); });
   const start = () => { setDone(false); setEnd(Date.now() + (left && left > 0 ? left : total)); };
   const pause = () => { setLeft(remaining); setEnd(null); };

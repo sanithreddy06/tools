@@ -75,9 +75,9 @@ function EmiCalc({ loan }: { loan?: boolean }) {
   const P = num(p), R = num(r), months = Math.round(unit === "y" ? num(t) * 12 : num(t));
   const valid = P > 0 && R >= 0 && months > 0 && months <= 600;
   const e = valid ? emi(P, R, months) : NaN;
-  const rows = React.useMemo(() => (valid ? amortise(P, R, months) : []), [valid, P, R, months]);
+  const rows = valid ? amortise(P, R, months) : [];
   const X = num(extra) || 0;
-  const rowsX = React.useMemo(() => (valid && X > 0 ? amortise(P, R, months, X) : null), [valid, P, R, months, X]);
+  const rowsX = valid && X > 0 ? amortise(P, R, months, X) : null;
   const totalInt = rows.reduce((s, x) => s + x.interest, 0);
   const totalIntX = rowsX?.reduce((s, x) => s + x.interest, 0) ?? 0;
   const pctInt = totalInt / (P + totalInt);

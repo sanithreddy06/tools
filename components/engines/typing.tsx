@@ -34,7 +34,7 @@ export default function TypingEngine({ tool }: EngineProps) {
     }, 200);
     return () => clearInterval(id);
   }, [start, done, limit]);
-  const elapsed = start === null ? 0 : Math.min(limit, (done ? now : Date.now()) - start);
+  const elapsed = start === null ? 0 : Math.min(limit, Math.max(0, now - start));
   const score = scoreTyping(target, typed, elapsed || 1);
   React.useEffect(() => {
     if (done && start !== null && !practice && typed.length) setHistory((h) => [...h.slice(-49), { at: Date.now(), wpm: score.wpm, accuracy: score.accuracy, secs: Number(secs) }]);

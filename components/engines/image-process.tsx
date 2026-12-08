@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync, delay } from "@/hooks/use-async";
 import { Play } from "lucide-react";
 import { processImage, type ImageOpts, type ImageResult, type OutFormat, type Position } from "@/lib/processors/image/ops";
 import { NEUTRAL, PRESETS, type FilterValues } from "@/lib/processors/image/filters";
@@ -56,28 +57,17 @@ export default function ImageProcessEngine({ tool }: EngineProps) {
   const [o, setO] = React.useState<ImageOpts>(() => defaults(mode, fixedFormat, filterMode));
   const set = <K extends keyof ImageOpts>(k: K, v: ImageOpts[K]) => setO((p) => ({ ...p, [k]: v }));
   const setF = (k: keyof FilterValues, v: number) => setO((p) => ({ ...p, filters: { ...p.filters, [k]: v } }));
-  const [preview, setPreview] = React.useState<ImageResult | null>(null);
-  const [previewErr, setPreviewErr] = React.useState("");
-  const [previewBusy, setPreviewBusy] = React.useState(false);
-  const [support, setSupport] = React.useState<Record<string, boolean>>({});
+  const supportRes = useAsync(async () => Object.fromEntries(await Promise.all(["image/webp", "image/avif"].map(async (t) => [t, await canEncode(t)] as const))), []);
+  const support: Record<string, boolean> = supportRes.value ?? {};
+  // Live preview of the first file, debounced; the previous preview stays visible while the next renders.
+  const prevRes = useAsync(files[0] ? async (signal) => { await delay(350, signal); return processImage(files[0], o); } : null, [files, o], undefined, { keepPrevious: true });
+  const preview: ImageResult | null = prevRes.error ? null : prevRes.value ?? null;
+  const previewErr = prevRes.error && (prevRes.error as Error).name !== "AbortError" ? errorMessage(prevRes.error) : "";
+  const previewBusy = prevRes.loading;
   const job = useJob<{ ok: ImageResult[]; failed: { name: string; error: string }[] }>();
   const srcUrl = useObjectUrl(files[0]);
   const outUrl = useObjectUrl(preview?.blob);
 
-  React.useEffect(() => {
-    Promise.all(["image/webp", "image/avif"].map(async (t) => [t, await canEncode(t)] as const)).then((r) => setSupport(Object.fromEntries(r)));
-  }, []);
-
-  // Live preview of the first file (debounced).
-  React.useEffect(() => {
-    if (!files[0]) { setPreview(null); return; }
-    let live = true;
-    const t = setTimeout(() => {
-      setPreviewBusy(true); setPreviewErr("");
-      processImage(files[0], o).then((r) => live && setPreview(r)).catch((e) => live && (setPreview(null), setPreviewErr(errorMessage(e)))).finally(() => live && setPreviewBusy(false));
-    }, 350);
-    return () => { live = false; clearTimeout(t); };
-  }, [files, o]);
 
   const runAll = () => job.run(async ({ signal, progress }) => {
     const ok: ImageResult[] = [], failed: { name: string; error: string }[] = [];

@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import Link from "next/link";
 import { MapPin, ShieldAlert } from "lucide-react";
 import { FileDrop } from "@/components/upload/file-drop";
@@ -22,25 +23,15 @@ const show = (v: unknown): string => {
 
 export default function ImageMetadataEngine(_: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
-  const [meta, setMeta] = React.useState<Meta | null>(null);
-  const [gps, setGps] = React.useState<{ latitude: number; longitude: number } | null>(null);
-  const [busy, setBusy] = React.useState(false);
-  const [err, setErr] = React.useState("");
   const url = useObjectUrl(files[0]);
-  React.useEffect(() => {
-    setMeta(null); setGps(null); setErr("");
-    if (!files[0]) return;
-    let live = true; setBusy(true);
-    (async () => {
-      const exifr = (await import("exifr")).default;
-      const raw = (await exifr.parse(files[0], { tiff: true, exif: true, gps: true, interop: true, ifd1: true, xmp: true, iptc: true, icc: true, jfif: true, ihdr: true, mergeOutput: false, translateValues: true, reviveValues: true, sanitize: true })) as Meta | undefined;
-      const g = await exifr.gps(files[0]).catch(() => null);
-      if (!live) return;
-      setMeta(raw ?? {});
-      if (g && Number.isFinite(g.latitude) && Number.isFinite(g.longitude)) setGps(g);
-    })().catch((e) => live && setErr(`Couldn't read metadata: ${(e as Error).message}`)).finally(() => live && setBusy(false));
-    return () => { live = false; };
-  }, [files]);
+  const res = useAsync(files[0] ? async () => {
+    const exifr = (await import("exifr")).default;
+    const raw = (await exifr.parse(files[0], { tiff: true, exif: true, gps: true, interop: true, ifd1: true, xmp: true, iptc: true, icc: true, jfif: true, ihdr: true, mergeOutput: false, translateValues: true, reviveValues: true, sanitize: true })) as Meta | undefined;
+    const g = await exifr.gps(files[0]).catch(() => null);
+    return { meta: (raw ?? {}) as Meta, gps: g && Number.isFinite(g.latitude) && Number.isFinite(g.longitude) ? { latitude: g.latitude, longitude: g.longitude } : null };
+  } : null, [files]);
+  const meta = res.value?.meta ?? null, gps = res.value?.gps ?? null, busy = res.loading;
+  const err = res.error ? `Couldn't read metadata: ${(res.error as Error).message}` : "";
   const groups = meta ? Object.entries(meta).filter(([, v]) => v && typeof v === "object" && Object.keys(v).length) : [];
   const count = groups.reduce((s, [, v]) => s + Object.keys(v).length, 0);
   const sensitive = meta ? ["Make", "Model", "SerialNumber", "BodySerialNumber", "LensSerialNumber", "OwnerName", "Artist", "Copyright", "DateTimeOriginal", "Software", "CameraOwnerName", "HostComputer"].filter((k) => groups.some(([, v]) => k in v)) : [];

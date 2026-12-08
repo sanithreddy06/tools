@@ -23,20 +23,18 @@ export default function PasswordGeneratorEngine(_: EngineProps) {
   const [cap, setCap] = useLocalStore<boolean>("pw:cap", true);
   const [num, setNum] = useLocalStore<boolean>("pw:num", true);
   const [count, setCount] = React.useState<number | "">(5);
-  const [list, setList] = React.useState<string[]>([]);
-  const [error, setError] = React.useState<string | null>(null);
-
-  const gen = React.useCallback(() => {
+  // Bumping the nonce generates a fresh batch; options changes also regenerate.
+  const [nonce, setNonce] = React.useState(0);
+  const gen = () => setNonce((n) => n + 1);
+  const { list, error } = React.useMemo(() => {
+    void nonce; // a new nonce means a new random batch
     try {
-      setError(null);
       const n = Math.min(100, Math.max(1, Number(count) || 1));
-      setList(Array.from({ length: n }, () => (mode === "password" ? generatePassword(o) : generatePassphrase(words, sep, cap, num))));
+      return { list: Array.from({ length: n }, () => (mode === "password" ? generatePassword(o) : generatePassphrase(words, sep, cap, num))), error: null as string | null };
     } catch (e) {
-      setError((e as Error).message);
-      setList([]);
+      return { list: [] as string[], error: (e as Error).message };
     }
-  }, [mode, o, words, sep, cap, num, count]);
-  React.useEffect(() => gen(), [gen]);
+  }, [mode, o, words, sep, cap, num, count, nonce]);
 
   const bits = mode === "password" ? passwordEntropy(o) : passphraseEntropy(words, num);
   const [label, color] = strengthLabel(bits);

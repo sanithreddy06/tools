@@ -1,17 +1,28 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-/** Creates an object URL for a Blob and revokes it when the blob changes or the component unmounts. */
+// Object URLs are shared per Blob and revoked once no mounted component uses them.
+const urls = new WeakMap<Blob, { url: string; refs: number }>();
+
+function urlFor(blob: Blob): string {
+  let e = urls.get(blob);
+  if (!e) { e = { url: URL.createObjectURL(blob), refs: 0 }; urls.set(blob, e); }
+  return e.url;
+}
+
+/** Object URL for a Blob, revoked automatically when no longer used. */
 export function useObjectUrl(blob: Blob | null | undefined): string | null {
-  const [url, setUrl] = useState<string | null>(null);
+  const url = blob ? urlFor(blob) : null;
   useEffect(() => {
-    if (!blob) {
-      setUrl(null);
-      return;
-    }
-    const u = URL.createObjectURL(blob);
-    setUrl(u);
-    return () => URL.revokeObjectURL(u);
+    if (!blob) return;
+    const e = urls.get(blob);
+    if (!e) return;
+    e.refs++;
+    return () => {
+      e.refs--;
+      // Defer so a quick unmount/remount (Strict Mode, list reorder) keeps the URL.
+      setTimeout(() => { if (e.refs <= 0 && urls.get(blob) === e) { URL.revokeObjectURL(e.url); urls.delete(blob); } }, 1000);
+    };
   }, [blob]);
   return url;
 }

@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { ctx2d, drawToCanvas, loadImage } from "@/lib/processors/image/canvas";
 import { fmt, rgbToHex, type RGB } from "@/lib/processors/colour/colour";
 import { FileDrop } from "@/components/upload/file-drop";
@@ -9,17 +10,13 @@ import type { EngineProps } from "./types";
 
 export default function ImagePickerEngine(_: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
-  const [canvas, setCanvas] = React.useState<HTMLCanvasElement | null>(null);
   const [hover, setHover] = React.useState<{ x: number; y: number; c: RGB } | null>(null);
   const [picked, setPicked] = React.useState<RGB[]>([]);
-  const [err, setErr] = React.useState("");
   const view = React.useRef<HTMLCanvasElement>(null);
   const lens = React.useRef<HTMLCanvasElement>(null);
-  React.useEffect(() => {
-    setCanvas(null); setErr("");
-    if (!files[0]) return;
-    loadImage(files[0]).then((i) => { const s = Math.min(1, 4096 / Math.max(i.width, i.height)); setCanvas(drawToCanvas(i, i.width * s, i.height * s)); i.close(); }).catch((e) => setErr(e.message));
-  }, [files]);
+  const cv = useAsync(files[0] ? async () => { const i = await loadImage(files[0]); const sc = Math.min(1, 4096 / Math.max(i.width, i.height)); const c = drawToCanvas(i, i.width * sc, i.height * sc); i.close(); return c; } : null, [files]);
+  const canvas = cv.value ?? null;
+  const err = cv.error ? (cv.error as Error).message : "";
   React.useEffect(() => {
     if (!canvas || !view.current) return;
     view.current.width = canvas.width; view.current.height = canvas.height;

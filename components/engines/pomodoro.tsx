@@ -6,6 +6,7 @@ import { Checkbox, Field, Input } from "@/components/ui/field";
 import { Stat } from "@/components/ui/panel";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { beep } from "@/lib/audio/beep";
+import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils/cn";
 import { cfg, type EngineProps } from "./types";
 
@@ -26,10 +27,10 @@ export default function PomodoroEngine({ tool }: EngineProps) {
   const [count, setCount] = React.useState(0); // completed work sessions this cycle
   const [endAt, setEndAt] = React.useState<number | null>(null);
   const [remaining, setRemaining] = React.useState(() => (focusOnly ? 50 : prefs.work) * 60000);
-  const [, tick] = React.useReducer((x: number) => x + 1, 0);
   const minutes = focusOnly ? Math.max(1, Math.min(600, Number(focusMin) || 50)) : prefs[phase];
   const running = endAt !== null;
-  const left = running ? endAt - Date.now() : remaining;
+  const now = useNow(250);
+  const left = running ? Math.max(0, endAt - now) : remaining;
 
   const reset = React.useCallback((p: Phase = phase) => { setEndAt(null); setRemaining((focusOnly ? minutes : prefs[p]) * 60000); }, [phase, focusOnly, minutes, prefs]);
   React.useEffect(() => { if (!running) setRemaining(minutes * 60000); }, [minutes]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -50,7 +51,7 @@ export default function PomodoroEngine({ tool }: EngineProps) {
 
   React.useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => { if (Date.now() >= endAt!) finish(); else tick(); }, 250);
+    const id = setInterval(() => { if (Date.now() >= endAt!) finish(); }, 250);
     return () => clearInterval(id);
   }, [running, endAt, finish]);
   React.useEffect(() => {
@@ -63,7 +64,7 @@ export default function PomodoroEngine({ tool }: EngineProps) {
   const pause = () => { setRemaining(Math.max(0, endAt! - Date.now())); setEndAt(null); };
   const total = minutes * 60000;
   const pct = Math.min(1, Math.max(0, 1 - left / total));
-  const todayLog = log.filter((e) => dayKey(e.at) === dayKey(Date.now()));
+  const todayLog = log.filter((e) => dayKey(e.at) === dayKey(now));
   const todayMin = todayLog.reduce((s, e) => s + e.minutes, 0);
   const R = 88, C = 2 * Math.PI * R;
   return (
@@ -85,7 +86,7 @@ export default function PomodoroEngine({ tool }: EngineProps) {
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Sessions today" value={todayLog.length} /><Stat label="Focused today" value={`${Math.floor(todayMin / 60)}h ${todayMin % 60}m`} />
-        <Stat label="Last 7 days" value={`${Math.round(log.filter((e) => Date.now() - e.at < 7 * 86400000).reduce((s, e) => s + e.minutes, 0) / 6) / 10}h`} />
+        <Stat label="Last 7 days" value={`${Math.round(log.filter((e) => now - e.at < 7 * 86400000).reduce((s, e) => s + e.minutes, 0) / 6) / 10}h`} />
       </div>
       <details className="rounded-lg border border-border bg-surface p-4">
         <summary className="cursor-pointer text-sm font-medium">Settings</summary>

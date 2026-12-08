@@ -122,7 +122,8 @@ function DupMode({ t, name }: { t: Table; name: string }) {
 function ColumnsMode({ t, name, select }: { t: Table; name: string; select: boolean }) {
   const [cols, setCols] = React.useState<number[]>(select ? [] : []);
   const keep = select ? cols : t.headers.map((_, i) => i).filter((i) => !cols.includes(i));
-  const out = React.useMemo(() => Ops.selectColumns(t, keep), [t, keep.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const keepKey = keep.join();
+  const out = React.useMemo(() => Ops.selectColumns(t, keepKey ? keepKey.split(",").map(Number) : []), [t, keepKey]);
   return (
     <div className="space-y-4">
       <Section title={select ? "Click columns in the order you want them" : "Columns to remove"}><ColumnPicker headers={t.headers} value={cols} onChange={setCols} ordered={select} /></Section>
@@ -262,8 +263,9 @@ function ChartMode({ t, name }: { t: Table; name: string }) {
   const [yCols, setY] = React.useState<number[]>(numericCols.filter((c) => c !== 0).slice(0, 1));
   const [agg, setAgg] = React.useState<"sum" | "avg" | "count" | "none">("sum");
   const ref = React.useRef<SVGSVGElement>(null);
-  const ys = kind === "pie" ? yCols.slice(0, 1) : yCols.slice(0, 4);
+  const ysKey = (kind === "pie" ? yCols.slice(0, 1) : yCols.slice(0, 4)).join();
   const data = React.useMemo(() => {
+    const ys = ysKey ? ysKey.split(",").map(Number) : [];
     const groups = new Map<string, number[][]>();
     t.rows.forEach((r, i) => {
       const k = agg === "none" ? `${r[xCol] ?? ""}\u0000${i}` : r[xCol] ?? "";
@@ -273,7 +275,8 @@ function ChartMode({ t, name }: { t: Table; name: string }) {
     let entries = [...groups.entries()].map(([k, vals]) => ({ label: k.split("\u0000")[0] || "(empty)", vals: vals.map((v) => agg === "count" ? v.length : agg === "avg" ? (v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0) : v.reduce((a, b) => a + b, 0)) }));
     if (kind === "pie" && entries.length > 8) { entries.sort((a, b) => b.vals[0] - a.vals[0]); const rest = entries.slice(7); entries = [...entries.slice(0, 7), { label: `Other (${rest.length})`, vals: [rest.reduce((s, e) => s + e.vals[0], 0)] }]; }
     return { labels: entries.map((e) => e.label), series: ys.map((c, j) => ({ name: agg === "count" ? `Count of ${t.headers[c]}` : t.headers[c], values: entries.map((e) => e.vals[j]) })) };
-  }, [t, xCol, ys.join(), agg, kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [t, xCol, ysKey, agg, kind]);
+  const ys = ysKey ? ysKey.split(",").map(Number) : [];
   const tooMany = data.labels.length > 200;
   return (
     <div className="space-y-4">

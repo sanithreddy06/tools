@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { errorMessage } from "@/hooks/use-job";
+import { useAsync } from "@/hooks/use-async";
 import { Package } from "lucide-react";
 import { canvasToBlob, ctx2d, drawToCanvas, loadImage, makeCanvas, resizeCanvas, type LoadedImage } from "@/lib/processors/image/canvas";
 import { buildIco } from "@/lib/processors/image/ico";
@@ -32,21 +34,16 @@ export default function FaviconEngine({ tool }: EngineProps) {
   const [o, setO] = React.useState<Opts>({ padding: 0, background: "#ffffff", useBg: false, radius: 20 });
   const [name, setName] = React.useState("My website");
   const [theme, setTheme] = React.useState("#1f7a5c");
-  const [preview, setPreview] = React.useState<string[]>([]);
   const job = useJob<{ blob: Blob; name: string }>();
-  const [warn, setWarn] = React.useState("");
-  React.useEffect(() => {
-    if (!files[0]) { setPreview([]); return; }
-    let live = true;
-    loadImage(files[0]).then(async (img) => {
-      setWarn(img.width !== img.height ? "Your image isn't square; it will be centred on a square canvas." : img.width < 256 ? "For the sharpest icons, start from an image at least 512×512 pixels." : "");
-      const out = await Promise.all([16, 32, 48, 180].map((s) => render(img, s, o)));
-      img.close();
-      if (live) setPreview(out.map((b) => URL.createObjectURL(new Blob([b as BlobPart], { type: "image/png" }))));
-    }).catch((e) => setWarn(e.message));
-    return () => { live = false; };
-  }, [files, o]);
-  React.useEffect(() => () => preview.forEach(URL.revokeObjectURL), [preview]);
+  const prev = useAsync(files[0] ? async () => {
+    const img = await loadImage(files[0]);
+    const warn = img.width !== img.height ? "Your image isn't square; it will be centred on a square canvas." : img.width < 256 ? "For the sharpest icons, start from an image at least 512×512 pixels." : "";
+    const out = await Promise.all([16, 32, 48, 180].map((s) => render(img, s, o)));
+    img.close();
+    return { warn, urls: out.map((b) => URL.createObjectURL(new Blob([b as BlobPart], { type: "image/png" }))) };
+  } : null, [files, o], (v) => v.urls.forEach(URL.revokeObjectURL));
+  const preview = prev.value?.urls ?? [];
+  const warn = prev.error ? errorMessage(prev.error) : prev.value?.warn ?? "";
 
   const build = () => job.run(async ({ progress }) => {
     const img = await loadImage(files[0]);

@@ -44,12 +44,11 @@ function Month({ y, m, mon, weeks, today, compact }: { y: number; m: number; mon
 }
 
 export default function CalendarEngine(_: EngineProps) {
-  const [today, setToday] = React.useState<YMD | null>(null);
+  const [today] = React.useState<YMD | null>(() => todayYMD());
   const [view, setView] = React.useState<"month" | "year">("month");
-  const [cur, setCur] = React.useState({ y: 2026, m: 1 });
+  const [cur, setCur] = React.useState(() => { const t = todayYMD(); return { y: t.y, m: t.m }; });
   const [mon, setMon] = useLocalStore("cal-monday", true);
   const [weeks, setWeeks] = useLocalStore("cal-weeks", true);
-  React.useEffect(() => { const t = todayYMD(); setToday(t); setCur({ y: t.y, m: t.m }); }, []);
   const move = (d: number) => setCur(({ y, m }) => view === "year" ? { y: y + d, m } : { y: m + d > 12 ? y + 1 : m + d < 1 ? y - 1 : y, m: ((m + d + 11) % 12) + 1 });
   return (
     <div className="space-y-4">

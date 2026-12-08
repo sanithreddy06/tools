@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Alert, Badge, Spinner } from "@/components/ui/feedback";
 import { KeyValue, Stat } from "@/components/ui/panel";
@@ -50,24 +51,13 @@ export default function FileInspectEngine({ tool }: EngineProps) {
   const mode = cfg(tool, "mode", "type") as Mode;
   const multi = mode === "size" || mode === "type" || mode === "extension" || mode === "mime" || mode === "timestamp";
   const [files, setFiles] = React.useState<File[]>([]);
-  const [infos, setInfos] = React.useState<Info[] | null>(null);
-  const [busy, setBusy] = React.useState(false);
-  React.useEffect(() => {
-    let live = true;
-    setInfos(null);
-    if (!files.length) return;
-    setBusy(true);
-    (async () => {
-      const out: Info[] = [];
-      const list = mode === "size" ? files : files.slice(0, 500);
-      for (const f of list) {
-        if (!live) return;
-        out.push(mode === "size" ? { file: f, det: null, head: new Uint8Array(), extOk: null, meta: [] } : await inspect(f, mode === "metadata" || mode === "timestamp"));
-      }
-      if (live) setInfos(out);
-    })().finally(() => live && setBusy(false));
-    return () => { live = false; };
-  }, [files, mode]);
+  const res = useAsync(files.length ? async () => {
+    const out: Info[] = [];
+    const list = mode === "size" ? files : files.slice(0, 500);
+    for (const f of list) out.push(mode === "size" ? { file: f, det: null, head: new Uint8Array(), extOk: null, meta: [] } : await inspect(f, mode === "metadata" || mode === "timestamp"));
+    return out;
+  } : null, [files, mode]);
+  const infos = res.value ?? null, busy = res.loading;
 
   return (
     <div className="space-y-4">

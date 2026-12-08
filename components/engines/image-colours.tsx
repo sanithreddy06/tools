@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { errorMessage } from "@/hooks/use-job";
+import { useAsync } from "@/hooks/use-async";
 import { loadImage, samplePixels } from "@/lib/processors/image/canvas";
 import { extractPalette } from "@/lib/processors/image/palette";
 import { fmt, rgbToHex, textOn, type RGB } from "@/lib/processors/colour/colour";
@@ -13,15 +15,10 @@ import type { EngineProps } from "./types";
 export default function ImageColoursEngine(_: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
   const [k, setK] = React.useState(6);
-  const [data, setData] = React.useState<ImageData | null>(null);
-  const [err, setErr] = React.useState("");
+  const sample = useAsync(files[0] ? async () => { const img = await loadImage(files[0]); try { return samplePixels(img, 200); } finally { img.close(); } } : null, [files]);
+  const data: ImageData | null = sample.value ?? null;
+  const err = sample.error ? errorMessage(sample.error) : "";
   const url = useObjectUrl(files[0]);
-  React.useEffect(() => {
-    if (!files[0]) { setData(null); return; }
-    let live = true; setErr("");
-    loadImage(files[0]).then((img) => { if (live) setData(samplePixels(img, 200)); img.close(); }).catch((e) => live && setErr(e.message));
-    return () => { live = false; };
-  }, [files]);
   const pal = React.useMemo(() => (data ? extractPalette(data, k) : []), [data, k]);
   const hex = pal.map((p) => rgbToHex(p.colour));
   return (

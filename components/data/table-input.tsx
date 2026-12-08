@@ -20,7 +20,7 @@ export function TableInput({ onTables, multiple = false, label = "a CSV or TSV f
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState("");
   const cb = React.useRef(onTables);
-  cb.current = onTables;
+  React.useLayoutEffect(() => { cb.current = onTables; });
 
   React.useEffect(() => {
     let live = true;

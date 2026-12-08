@@ -12,7 +12,7 @@ const hm = (min: number) => { const s = min < 0 ? "−" : ""; const a = Math.abs
 export function parseDuration(s: string): number {
   const t = s.trim().toLowerCase();
   if (!t) return NaN;
-  let m = t.match(/^(-?)(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+  const m = t.match(/^(-?)(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
   if (m) return (m[1] ? -1 : 1) * (+m[2] * 60 + +m[3] + (m[4] ? +m[4] / 60 : 0));
   let total = 0, any = false;
   const re = /(-?\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?|s|sec|secs|seconds?)?/g;

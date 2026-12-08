@@ -28,8 +28,11 @@ function matches(v: unknown, k: string, q: string): boolean {
 function Node({ k, v, path, depth, open, q, onSelect, selected }: { k: string | number | null; v: unknown; path: string; depth: number; open: number; q: string; onSelect: (p: string, v: unknown) => void; selected: string }) {
   const t = typeOf(v);
   const isObj = t === "object" || t === "array";
-  const [expanded, setExpanded] = React.useState(depth < open || !!q);
-  React.useEffect(() => setExpanded(depth < open || !!q), [open, q, depth]);
+  // Manual toggles last until the "expand to depth" level or the search changes.
+  const resetKey = `${open}|${q}|${depth}`;
+  const [toggle, setToggle] = React.useState<{ key: string; v: boolean } | null>(null);
+  const expanded = toggle?.key === resetKey ? toggle.v : depth < open || !!q;
+  const setExpanded = (v: boolean | ((x: boolean) => boolean)) => setToggle({ key: resetKey, v: typeof v === "function" ? v(expanded) : v });
   if (q && !matches(v, String(k ?? ""), q)) return null;
   const entries = isObj ? Object.entries(v as object) : [];
   const label = k === null ? "root" : String(k);

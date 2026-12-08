@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import Link from "next/link";
 import { caesar, rot13 } from "@/lib/processors/text/encoding";
 import { TextInputPane, TextOutputPane } from "@/components/tools/text-pane";
 import { Segmented, Slider } from "@/components/ui/field";
@@ -16,7 +17,7 @@ export default function CipherEngine({ tool }: EngineProps) {
     <div className="space-y-4">
       <Alert tone="warning" title="Not encryption">
         {mode === "rot13" ? "ROT13" : "A Caesar cipher"} hides text from a casual glance only. For real secrecy use{" "}
-        <a href="/tools/text-encryption">Text encryption</a>, which uses AES-256-GCM.
+        <Link href="/tools/text-encryption">Text encryption</Link>, which uses AES-256-GCM.
       </Alert>
       {mode === "caesar" && (
         <div className="flex flex-wrap items-end gap-6 rounded-lg border border-border bg-surface px-4 py-3">

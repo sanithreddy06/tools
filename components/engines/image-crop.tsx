@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { errorMessage } from "@/hooks/use-job";
+import { useAsync } from "@/hooks/use-async";
 import { Crop } from "lucide-react";
 import { canvasToBlob, ctx2d, loadImage, makeCanvas, MIME_EXT, type LoadedImage } from "@/lib/processors/image/canvas";
 import { resolveFormat } from "@/lib/processors/image/ops";
@@ -31,27 +33,26 @@ function clamp(r: Rect, W: number, H: number): Rect {
 
 export default function ImageCropEngine(_: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
-  const [img, setImg] = React.useState<LoadedImage | null>(null);
-  const [rect, setRect] = React.useState<Rect>({ x: 0, y: 0, w: 0, h: 0 });
+  const imgRes = useAsync(files[0] ? () => loadImage(files[0]) : null, [files], (i) => i.close());
+  const img: LoadedImage | null = imgRes.value ?? null;
+  // The crop box belongs to the loaded image; a new image starts with an 80% box.
+  const defRect = (i: LoadedImage | null): Rect => (i ? { x: i.width * 0.1, y: i.height * 0.1, w: i.width * 0.8, h: i.height * 0.8 } : { x: 0, y: 0, w: 0, h: 0 });
+  const [rectState, setRectState] = React.useState<{ img: LoadedImage | null; r: Rect }>({ img: null, r: defRect(null) });
+  const rect = rectState.img === img ? rectState.r : defRect(img);
+  const setRect = (v: Rect | ((r: Rect) => Rect)) => setRectState((s) => ({ img, r: typeof v === "function" ? v(s.img === img ? s.r : defRect(img)) : v }));
   const [ratio, setRatio] = React.useState<number | null>(null);
   const [quality, setQuality] = React.useState(92);
   const [out, setOut] = React.useState<{ blob: Blob; name: string } | null>(null);
-  const [err, setErr] = React.useState("");
+  const [actionErr, setErr] = React.useState("");
+  const err = imgRes.error ? errorMessage(imgRes.error) : actionErr;
   const url = useObjectUrl(files[0]);
   const box = React.useRef<HTMLDivElement>(null);
   const drag = React.useRef<{ kind: string; sx: number; sy: number; r: Rect } | null>(null);
 
-  React.useEffect(() => {
-    setOut(null); setErr("");
-    if (!files[0]) { setImg(null); return; }
-    let live = true;
-    loadImage(files[0]).then((i) => { if (!live) return i.close(); setImg(i); setRect({ x: i.width * 0.1, y: i.height * 0.1, w: i.width * 0.8, h: i.height * 0.8 }); }).catch((e) => setErr(e.message));
-    return () => { live = false; };
-  }, [files]);
-  React.useEffect(() => () => img?.close(), [img]);
 
   const W = img?.width ?? 1, H = img?.height ?? 1;
-  const onDown = (kind: string) => (e: React.PointerEvent) => {
+  const onDown = (e: React.PointerEvent<HTMLElement>) => {
+    const kind = e.currentTarget.dataset.h ?? "move";
     e.preventDefault(); e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     drag.current = { kind, sx: e.clientX, sy: e.clientY, r: rect };
@@ -88,16 +89,16 @@ export default function ImageCropEngine(_: EngineProps) {
 
   return (
     <div className="space-y-4">
-      <FileDrop files={files} onChange={setFiles} kinds={["raster"]} accept="image/*" label="an image" />
+      <FileDrop files={files} onChange={(f) => { setFiles(f); setOut(null); setErr(""); }} kinds={["raster"]} accept="image/*" label="an image" />
       {err && <Alert tone="danger">{err}</Alert>}
       {img && url && (
         <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
           <div className="flex justify-center rounded-lg border border-border bg-surface-2 p-3">
             <div ref={box} className="relative inline-block touch-none select-none" onPointerMove={onMove} onPointerUp={() => (drag.current = null)}>
               <img src={url} alt="To crop" className="block max-h-[70vh] max-w-full" draggable={false} />
-              <div className="absolute border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.55)] outline outline-1 outline-black/40" style={{ left: pct(rect.x, W), top: pct(rect.y, H), width: pct(rect.w, W), height: pct(rect.h, H) }} onPointerDown={onDown("move")} role="presentation">
+              <div className="absolute border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.55)] outline outline-1 outline-black/40" style={{ left: pct(rect.x, W), top: pct(rect.y, H), width: pct(rect.w, W), height: pct(rect.h, H) }} data-h="move" onPointerDown={onDown} role="presentation">
                 <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">{Array.from({ length: 9 }).map((_, i) => <div key={i} className="border border-white/25" />)}</div>
-                {handles.map((h) => <span key={h} onPointerDown={onDown(h)} className={`absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-white bg-black/50 ${hpos[h]}`} />)}
+                {handles.map((h) => <span key={h} data-h={h} onPointerDown={onDown} className={`absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-white bg-black/50 ${hpos[h]}`} />)}
               </div>
             </div>
           </div>

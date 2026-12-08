@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { errorMessage } from "@/hooks/use-job";
+import { useAsync } from "@/hooks/use-async";
 import { ctx2d, drawToCanvas, loadImage, makeCanvas, type LoadedImage } from "@/lib/processors/image/canvas";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Segmented, Slider } from "@/components/ui/field";
@@ -32,19 +34,13 @@ function metrics(a: LoadedImage, b: LoadedImage, amp: number) {
 export default function ImageCompareEngine(_: EngineProps) {
   const [a, setA] = React.useState<File[]>([]);
   const [b, setB] = React.useState<File[]>([]);
-  const [imgs, setImgs] = React.useState<[LoadedImage, LoadedImage] | null>(null);
+  const pair = useAsync(a[0] && b[0] ? () => Promise.all([loadImage(a[0]), loadImage(b[0])]) : null, [a, b], (r) => r.forEach((i) => i.close()));
+  const imgs: [LoadedImage, LoadedImage] | null = pair.value ?? null;
   const [view, setView] = React.useState<"slider" | "side" | "diff">("slider");
   const [pos, setPos] = React.useState(50);
   const [amp, setAmp] = React.useState(8);
-  const [err, setErr] = React.useState("");
+  const err = pair.error ? errorMessage(pair.error) : "";
   const ua = useObjectUrl(a[0]), ub = useObjectUrl(b[0]);
-  React.useEffect(() => {
-    setImgs(null); setErr("");
-    if (!a[0] || !b[0]) return;
-    let live = true;
-    Promise.all([loadImage(a[0]), loadImage(b[0])]).then((r) => live && setImgs(r)).catch((e) => setErr(e.message));
-    return () => { live = false; };
-  }, [a, b]);
   const m = React.useMemo(() => (imgs ? metrics(imgs[0], imgs[1], amp) : null), [imgs, amp]);
   const sameSize = imgs && imgs[0].width === imgs[1].width && imgs[0].height === imgs[1].height;
   return (

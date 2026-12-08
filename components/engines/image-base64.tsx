@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Segmented } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
@@ -12,15 +13,10 @@ import type { EngineProps } from "./types";
 
 export default function ImageBase64Engine(_: EngineProps) {
   const [files, setFiles] = React.useState<File[]>([]);
-  const [b64, setB64] = React.useState("");
-  const [mime, setMime] = React.useState("");
   const [as, setAs] = React.useState<"datauri" | "raw" | "css" | "html" | "md">("datauri");
   const url = useObjectUrl(files[0]);
-  React.useEffect(() => {
-    setB64("");
-    if (!files[0]) return;
-    files[0].arrayBuffer().then((buf) => { const u = new Uint8Array(buf); setMime(detectType(u)?.mime ?? (files[0].type || "application/octet-stream")); setB64(bytesToBase64(u)); });
-  }, [files]);
+  const enc = useAsync(files[0] ? async () => { const u = new Uint8Array(await files[0].arrayBuffer()); return { mime: detectType(u)?.mime ?? (files[0].type || "application/octet-stream"), b64: bytesToBase64(u) }; } : null, [files]);
+  const b64 = enc.value?.b64 ?? "", mime = enc.value?.mime ?? "";
   const data = `data:${mime};base64,${b64}`;
   const out = as === "raw" ? b64 : as === "css" ? `background-image: url("${data}");` : as === "html" ? `<img src="${data}" alt="" />` : as === "md" ? `![image](${data})` : data;
   return (

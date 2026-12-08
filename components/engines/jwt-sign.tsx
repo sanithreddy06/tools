@@ -21,9 +21,8 @@ const ALGS: { value: JwtAlg; label: string; note: string }[] = [
 ];
 
 export default function JwtSignEngine(_: EngineProps) {
-  const now = Math.floor(Date.now() / 1000);
   const [alg, setAlg] = React.useState<JwtAlg>("HS256");
-  const [payload, setPayload] = React.useState(JSON.stringify({ sub: "user-123", name: "Test User", iat: now, exp: now + 3600 }, null, 2));
+  const [payload, setPayload] = React.useState(() => { const now = Math.floor(Date.now() / 1000); return JSON.stringify({ sub: "user-123", name: "Test User", iat: now, exp: now + 3600 }, null, 2); });
   const [headerExtra, setHeaderExtra] = React.useState('{\n  "kid": "test-key"\n}');
   const [secret, setSecret] = React.useState("");
   const [pub, setPub] = React.useState("");
