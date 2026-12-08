@@ -9,9 +9,8 @@ import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob, errorMessage } from "@/hooks/use-job";
 import { downloadAsZip } from "@/lib/files/download";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function HeicConvertEngine(_: EngineProps) {
+export default function HeicConvertEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [fmt, setFmt] = React.useState<"image/jpeg" | "image/png">("image/jpeg");
   const [q, setQ] = React.useState(90);

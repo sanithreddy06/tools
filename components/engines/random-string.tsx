@@ -29,11 +29,11 @@ export default function RandomStringEngine({ tool }: EngineProps) {
   const [min, setMin] = React.useState<number | "">(1);
   const [max, setMax] = React.useState<number | "">(1_000_000);
   const [unique, setUnique] = React.useState(true);
-  const [list, setList] = React.useState<string[]>([]);
-  const [err, setErr] = React.useState<string | null>(null);
-
-  const gen = React.useCallback(() => {
-    setErr(null);
+  // Settings changes regenerate; the Generate button bumps the nonce for a fresh batch.
+  const [nonce, setNonce] = React.useState(0);
+  const gen = () => setNonce((x) => x + 1);
+  const { list, err } = React.useMemo((): { list: string[]; err: string | null } => {
+    void nonce;
     try {
       const n = Math.min(10000, Math.max(1, Number(count) || 1));
       const L = Math.min(4096, Math.max(1, Number(len) || 1));
@@ -60,13 +60,11 @@ export default function RandomStringEngine({ tool }: EngineProps) {
         out.add(v);
         list.push(v);
       }
-      if (list.length < n) setErr(`Only ${list.length} unique values exist for these settings.`);
-      setList(list);
+      return { list, err: list.length < n ? `Only ${list.length} unique values exist for these settings.` : null };
     } catch (e) {
-      setErr((e as Error).message);
+      return { list: [], err: (e as Error).message };
     }
-  }, [kind, custom, len, count, prefix, fmt, min, max, unique]);
-  React.useEffect(() => gen(), [gen]);
+  }, [kind, custom, len, count, prefix, fmt, min, max, unique, nonce]);
   const text = list.join("\n");
 
   return (

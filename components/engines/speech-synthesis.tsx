@@ -4,7 +4,6 @@ import { Pause, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Select, Slider, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
-import type { EngineProps } from "./types";
 
 /** Splits long text into sentence-sized chunks; some engines stop after ~15 s per utterance. */
 function chunks(text: string): string[] {
@@ -14,7 +13,7 @@ function chunks(text: string): string[] {
   return out.map((s) => s.trim()).filter(Boolean);
 }
 
-export default function SpeechSynthesisEngine(_: EngineProps) {
+export default function SpeechSynthesisEngine() {
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
   const [voices, setVoices] = React.useState<SpeechSynthesisVoice[]>([]);
   const [voiceURI, setVoiceURI] = React.useState("");

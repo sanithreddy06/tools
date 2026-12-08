@@ -13,7 +13,6 @@ import { NumField, num } from "@/components/tools/calc-bits";
 import { ResultCard } from "@/components/tools/common";
 import { useObjectUrl } from "@/hooks/use-object-url";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
 interface Rect { x: number; y: number; w: number; h: number }
 const RATIOS: [string, number | null][] = [["Free", null], ["1:1", 1], ["4:3", 4 / 3], ["3:2", 3 / 2], ["16:9", 16 / 9], ["9:16", 9 / 16], ["4:5", 4 / 5], ["2:3", 2 / 3], ["21:9", 21 / 9]];
@@ -31,7 +30,7 @@ function clamp(r: Rect, W: number, H: number): Rect {
   return { x: Math.min(Math.max(0, r.x), W - w), y: Math.min(Math.max(0, r.y), H - h), w, h };
 }
 
-export default function ImageCropEngine(_: EngineProps) {
+export default function ImageCropEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const imgRes = useAsync(files[0] ? () => loadImage(files[0]) : null, [files], (i) => i.close());
   const img: LoadedImage | null = imgRes.value ?? null;

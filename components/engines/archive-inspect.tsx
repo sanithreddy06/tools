@@ -9,11 +9,10 @@ import { useAsync } from "@/hooks/use-async";
 import { detectType, type Detected } from "@/lib/files/signature";
 import { openArchive, type Archive } from "@/lib/processors/archive/read";
 import { extensionOf, formatBytes } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
 interface Report { det: Detected | null; arc: Archive | null; err: string; extMismatch: boolean }
 
-export default function ArchiveInspectEngine(_: EngineProps) {
+export default function ArchiveInspectEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const f = files[0];
   const res = useAsync(f ? async (): Promise<Report> => {

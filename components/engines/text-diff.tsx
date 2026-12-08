@@ -5,12 +5,11 @@ import { TextInputPane } from "@/components/tools/text-pane";
 import { Checkbox, Segmented } from "@/components/ui/field";
 import { Stat } from "@/components/ui/panel";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 const A = `Saisanith Tools runs in your browser.\nFiles are processed locally.\nThere are no accounts.\nIt is free.`;
 const B = `Saisanith Tools runs entirely in your browser.\nFiles are processed locally.\nIt is free and open source.\nThere are no ads.`;
 
-export default function TextDiffEngine(_: EngineProps) {
+export default function TextDiffEngine() {
   const [a, setA] = React.useState("");
   const [b, setB] = React.useState("");
   const [mode, setMode] = React.useState<"lines" | "words" | "chars">("lines");

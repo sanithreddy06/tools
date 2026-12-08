@@ -9,7 +9,6 @@ import { Stat } from "@/components/ui/panel";
 import { Alert } from "@/components/ui/feedback";
 import { useObjectUrl } from "@/hooks/use-object-url";
 import { formatBytes } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
 function metrics(a: LoadedImage, b: LoadedImage, amp: number) {
   const s = Math.min(1, 1600 / Math.max(a.width, a.height));
@@ -31,7 +30,7 @@ function metrics(a: LoadedImage, b: LoadedImage, amp: number) {
   return { psnr: mse === 0 ? Infinity : 10 * Math.log10((255 * 255) / mse), mse, changed: changed / (A.length / 4), diff: diff.toDataURL() };
 }
 
-export default function ImageCompareEngine(_: EngineProps) {
+export default function ImageCompareEngine() {
   const [a, setA] = React.useState<File[]>([]);
   const [b, setB] = React.useState<File[]>([]);
   const pair = useAsync(a[0] && b[0] ? () => Promise.all([loadImage(a[0]), loadImage(b[0])]) : null, [a, b], (r) => r.forEach((i) => i.close()));

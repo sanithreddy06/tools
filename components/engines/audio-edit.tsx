@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { Pause, Play, Wand2 } from "lucide-react";
-import { decodeAudio, duration, encode, fmtTime, peak, db, fmtDb, type Pcm } from "@/lib/processors/audio/core";
+import { duration, encode, fmtTime, peak, db, fmtDb, type Pcm } from "@/lib/processors/audio/core";
 import { channels, cut, fade, gain, normalize, pitchShift, reverse, speed, trim, type ChannelOp } from "@/lib/processors/audio/edit";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Waveform, usePcmPlayer } from "@/components/audio/waveform";

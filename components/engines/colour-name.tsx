@@ -3,9 +3,8 @@ import * as React from "react";
 import { nearestNamed, parseColour, textOn } from "@/lib/processors/colour/colour";
 import { ColourInput } from "@/components/tools/colour-input";
 import { CopyButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
-export default function ColourNameEngine(_: EngineProps) {
+export default function ColourNameEngine() {
   const [v, setV] = React.useState("#3a7d6b");
   const c = parseColour(v);
   const list = c ? nearestNamed(c, 8) : [];

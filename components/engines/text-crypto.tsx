@@ -7,9 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Segmented } from "@/components/ui/field";
 import { JobStatus } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
-import type { EngineProps } from "./types";
 
-export default function TextCryptoEngine(_: EngineProps) {
+export default function TextCryptoEngine() {
   const [mode, setMode] = React.useState<"encrypt" | "decrypt">("encrypt");
   const [input, setInput] = React.useState("");
   const [pass, setPass] = React.useState("");

@@ -117,7 +117,7 @@ export function jsonToTable(json: unknown, opts: { flatten?: boolean } = {}): Ta
   );
   const headers: string[] = [];
   const seen = new Set<string>();
-  for (const r of rows) for (const k of Object.keys(r)) if (!seen.has(k)) (seen.add(k), headers.push(k));
+  for (const r of rows) for (const k of Object.keys(r)) if (!seen.has(k)) { seen.add(k); headers.push(k); }
   return {
     headers,
     rows: rows.map((r) => headers.map((h) => {

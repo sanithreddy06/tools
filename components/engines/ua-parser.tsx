@@ -1,26 +1,17 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { Field, Textarea } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { KeyValue } from "@/components/ui/panel";
-import type { EngineProps } from "./types";
 
 type Result = { browser: { name?: string; version?: string }; engine: { name?: string; version?: string }; os: { name?: string; version?: string }; device: { vendor?: string; model?: string; type?: string }; cpu: { architecture?: string } };
 
-export default function UaParserEngine(_: EngineProps) {
-  const [ua, setUa] = React.useState("");
-  const [r, setR] = React.useState<Result | null>(null);
-  React.useEffect(() => setUa(navigator.userAgent), []);
-  React.useEffect(() => {
-    let alive = true;
-    import("ua-parser-js").then((m) => {
-      const UAParser = (m as unknown as { UAParser: new (ua: string) => { getResult(): Result } }).UAParser ?? (m.default as unknown as new (ua: string) => { getResult(): Result });
-      if (alive) setR(ua.trim() ? new UAParser(ua).getResult() : null);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [ua]);
+export default function UaParserEngine() {
+  const [ua, setUa] = React.useState(() => navigator.userAgent);
+  const lib = useAsync(() => import("ua-parser-js").then((m) => (m as unknown as { UAParser: new (ua: string) => { getResult(): Result } }).UAParser ?? (m.default as unknown as new (ua: string) => { getResult(): Result })), []);
+  const Parser = lib.value;
+  const r = React.useMemo(() => (Parser && ua.trim() ? new Parser(ua).getResult() : null), [Parser, ua]);
   const bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|headless/i.test(ua);
   return (
     <div className="space-y-4">

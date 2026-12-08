@@ -125,7 +125,6 @@ export function cellToString(c: Cell): string {
   return String(c);
 }
 
-// eslint-disable-next-line no-control-regex
 const esc = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export function safeSheetName(n: string, used: Set<string>): string {
   let base = n.replace(/[[\]:*?/\\]/g, " ").replace(/^'+|'+$/g, "").trim().slice(0, 31) || "Sheet";

@@ -6,25 +6,25 @@ import { Checkbox, Field, Input, Select } from "@/components/ui/field";
 import { CopyButton, DownloadButton } from "@/components/tools/common";
 import { randomName, type Gender, type NameRegion } from "@/lib/processors/productivity/names";
 import { randomInt } from "@/lib/processors/crypto/random";
-import type { EngineProps } from "./types";
 
-export default function RandomNameEngine(_: EngineProps) {
+export default function RandomNameEngine() {
   const [region, setRegion] = React.useState<NameRegion | "mixed">("indian");
   const [gender, setGender] = React.useState<Gender>("any");
   const [count, setCount] = React.useState("10");
   const [lastName, setLastName] = React.useState(true);
   const [email, setEmail] = React.useState(false);
-  const [list, setList] = React.useState<string[]>([]);
-  const gen = React.useCallback(() => {
+  const [nonce, setNonce] = React.useState(0);
+  const gen = () => setNonce((x) => x + 1);
+  const list = React.useMemo(() => {
+    void nonce; // a new nonce means a fresh random batch
     const n = Math.max(1, Math.min(1000, Math.floor(Number(count)) || 1));
-    setList(Array.from({ length: n }, () => {
+    return Array.from({ length: n }, () => {
       const p = randomName(region, gender, randomInt);
       const full = lastName ? `${p.first} ${p.last}` : p.first;
       // example.com is reserved for documentation (RFC 2606), so these never reach a real inbox.
       return email ? `${full}, ${p.first.toLowerCase()}.${p.last.toLowerCase()}${randomInt(100)}@example.com` : full;
-    }));
-  }, [region, gender, count, lastName, email]);
-  React.useEffect(() => { gen(); }, [gen]);
+    });
+  }, [region, gender, count, lastName, email, nonce]);
   const text = list.join("\n");
   return (
     <div className="space-y-4">

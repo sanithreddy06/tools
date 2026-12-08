@@ -8,9 +8,8 @@ import { Alert } from "@/components/ui/feedback";
 import { Stat } from "@/components/ui/panel";
 import { cn } from "@/lib/utils/cn";
 import Link from "next/link";
-import type { EngineProps } from "./types";
 
-export default function PasswordStrengthEngine(_: EngineProps) {
+export default function PasswordStrengthEngine() {
   const [pw, setPw] = React.useState("");
   const [show, setShow] = React.useState(false);
   const r = React.useMemo(() => checkStrength(pw), [pw]);

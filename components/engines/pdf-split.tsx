@@ -12,9 +12,8 @@ import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { downloadAsZip } from "@/lib/files/download";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function PdfSplitEngine(_: EngineProps) {
+export default function PdfSplitEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const pdf = usePdfjs(files[0]);
   const n = pdf.doc?.numPages ?? 0;

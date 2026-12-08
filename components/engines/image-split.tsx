@@ -11,9 +11,8 @@ import { useJob } from "@/hooks/use-job";
 import { useObjectUrl } from "@/hooks/use-object-url";
 import { downloadAsZip, downloadBlob } from "@/lib/files/download";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function ImageSplitEngine(_: EngineProps) {
+export default function ImageSplitEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [rows, setRows] = React.useState(1);
   const [cols, setCols] = React.useState(3);
@@ -37,7 +36,7 @@ export default function ImageSplitEngine(_: EngineProps) {
     } finally { img.close(); }
     return out;
   });
-  const tiles = job.state.status === "done" ? job.state.result : [];
+  const tiles = React.useMemo(() => (job.state.status === "done" ? job.state.result : []), [job.state]);
   React.useEffect(() => () => tiles.forEach((t) => URL.revokeObjectURL(t.url)), [tiles]);
   return (
     <div className="space-y-4">

@@ -10,7 +10,6 @@ import { CopyButton, DownloadButton, Section } from "@/components/tools/common";
 import { useObjectUrl } from "@/hooks/use-object-url";
 import { baseName, formatBytes } from "@/lib/files/format";
 import { buttonClass } from "@/components/ui/button";
-import type { EngineProps } from "./types";
 
 type Meta = Record<string, Record<string, unknown>>;
 const show = (v: unknown): string => {
@@ -21,7 +20,7 @@ const show = (v: unknown): string => {
   return String(v);
 };
 
-export default function ImageMetadataEngine(_: EngineProps) {
+export default function ImageMetadataEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const url = useObjectUrl(files[0]);
   const res = useAsync(files[0] ? async () => {

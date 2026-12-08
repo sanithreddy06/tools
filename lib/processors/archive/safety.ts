@@ -19,7 +19,6 @@ export function sanitizeArchivePath(p: string): string {
     .replace(/\\/g, "/")
     .replace(/^[a-zA-Z]:/, "")
     .split("/")
-    // eslint-disable-next-line no-control-regex
     .map((s) => s.replace(/[\u0000-\u001f\u007f<>:"|?*]/g, "_").trim())
     .filter((s) => s && s !== "." && s !== "..")
     .map((s) => (RESERVED.test(s) ? `_${s}` : s))

@@ -11,12 +11,11 @@ import { useJob } from "@/hooks/use-job";
 import { hashFile } from "@/lib/workers/run-hash";
 import { formatBytes } from "@/lib/files/format";
 import { toCsv } from "@/lib/processors/data/csv";
-import type { EngineProps } from "./types";
 
 const relPath = (f: File) => (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
 interface Group { hash: string; size: number; files: File[] }
 
-export default function DuplicateFilesEngine(_: EngineProps) {
+export default function DuplicateFilesEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [skipEmpty, setSkipEmpty] = React.useState(true);
   const job = useJob<{ groups: Group[]; hashed: number }>();

@@ -10,9 +10,8 @@ import { ColourInput } from "@/components/tools/colour-input";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { useObjectUrl } from "@/hooks/use-object-url";
-import type { EngineProps } from "./types";
 
-export default function ContactSheetEngine(_: EngineProps) {
+export default function ContactSheetEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [cols, setCols] = React.useState(4);
   const [cell, setCell] = React.useState(300);

@@ -7,14 +7,13 @@ import { Badge } from "@/components/ui/feedback";
 import { LocalBackup, isArrayOf, uid } from "@/components/tools/local-data";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 type Pri = "high" | "normal" | "low";
 interface Task { id: string; text: string; done: boolean; pri: Pri; due?: string; created: number }
 const PRI_ORDER: Record<Pri, number> = { high: 0, normal: 1, low: 2 };
 const today = () => new Date().toLocaleDateString("en-CA");
 
-export default function TodoEngine(_: EngineProps) {
+export default function TodoEngine() {
   const [tasks, setTasks] = useLocalStore<Task[]>("todo", []);
   const [text, setText] = React.useState("");
   const [pri, setPri] = React.useState<Pri>("normal");

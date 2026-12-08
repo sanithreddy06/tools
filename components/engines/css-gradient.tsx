@@ -6,12 +6,11 @@ import { ColourInput } from "@/components/tools/colour-input";
 import { Button } from "@/components/ui/button";
 import { Field, Segmented, Slider, Select } from "@/components/ui/field";
 import { CopyButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
 interface Stop { id: number; colour: string; pos: number }
 let nextId = 10;
 
-export default function CssGradientEngine(_: EngineProps) {
+export default function CssGradientEngine() {
   const [type, setType] = React.useState<"linear" | "radial" | "conic">("linear");
   const [angle, setAngle] = React.useState(135);
   const [shape, setShape] = React.useState("circle");

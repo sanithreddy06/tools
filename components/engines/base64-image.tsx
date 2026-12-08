@@ -7,9 +7,8 @@ import { KeyValue } from "@/components/ui/panel";
 import { base64ToBytes } from "@/lib/processors/text/encoding";
 import { detectType } from "@/lib/files/signature";
 import { useObjectUrl } from "@/hooks/use-object-url";
-import type { EngineProps } from "./types";
 
-export default function Base64ImageEngine(_: EngineProps) {
+export default function Base64ImageEngine() {
   const [text, setText] = React.useState("");
   let blob: Blob | null = null, err = "", label = "", ext = "bin", declared = "";
   if (text.trim()) {

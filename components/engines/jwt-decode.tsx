@@ -7,13 +7,12 @@ import { Alert } from "@/components/ui/feedback";
 import { CopyButton } from "@/components/tools/common";
 import { KeyValue } from "@/components/ui/panel";
 import { useNow } from "@/hooks/use-now";
-import type { EngineProps } from "./types";
 
 const SAMPLE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFzaGEgUmFvIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzY0NTQ3MjAwLCJleHAiOjE3OTYwODMyMDB9.mI2yAfC0f4V7BH8tOx5PPgoJ0Kd7nkNPChRfgVb9WkA";
 
 const CLAIMS: Record<string, string> = { iss: "Issuer", sub: "Subject", aud: "Audience", exp: "Expires", nbf: "Not before", iat: "Issued at", jti: "Token ID" };
 
-export default function JwtDecodeEngine(_: EngineProps) {
+export default function JwtDecodeEngine() {
   const [token, setToken] = React.useState("");
   const res = React.useMemo(() => {
     if (!token.trim()) return null;

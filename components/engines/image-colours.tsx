@@ -10,9 +10,8 @@ import { Slider } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { CopyButton } from "@/components/tools/common";
 import { useObjectUrl } from "@/hooks/use-object-url";
-import type { EngineProps } from "./types";
 
-export default function ImageColoursEngine(_: EngineProps) {
+export default function ImageColoursEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [k, setK] = React.useState(6);
   const sample = useAsync(files[0] ? async () => { const img = await loadImage(files[0]); try { return samplePixels(img, 200); } finally { img.close(); } } : null, [files]);

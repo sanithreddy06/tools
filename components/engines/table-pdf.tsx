@@ -11,9 +11,8 @@ import { useJob } from "@/hooks/use-job";
 import { tableToPdf, unsupportedChars } from "@/lib/processors/pdf/layout";
 import { printHtml, escapeHtml } from "@/lib/files/print";
 import { baseName, sanitizeFilename } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function TablePdfEngine(_: EngineProps) {
+export default function TablePdfEngine() {
   const [tables, setTables] = React.useState<LoadedTable[]>([]);
   const t = tables[0];
   const [title, setTitle] = React.useState("");

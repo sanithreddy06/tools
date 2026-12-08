@@ -10,9 +10,8 @@ import { errorMessage } from "@/hooks/use-job";
 import { useAsync } from "@/hooks/use-async";
 import { openEpub, resolvePath, type Epub } from "@/lib/processors/document/epub";
 import { sanitizeHtml } from "@/lib/processors/code/sanitize";
-import type { EngineProps } from "./types";
 
-export default function EpubReaderEngine(_: EngineProps) {
+export default function EpubReaderEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [fontSize, setFontSize] = useLocalStore("epub-font", 18);
   const [positions, setPositions] = useLocalStore<Record<string, number>>("epub-positions", {});

@@ -4,7 +4,6 @@ import { ArrowLeftRight, Plus, X } from "lucide-react";
 import { Input, Label } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { formatOffset, listTimeZones, localZone, zoneAbbrev, zoneOffsetMinutes, zonedToInstant, cityName } from "@/lib/processors/calc/timezone";
-import type { EngineProps } from "./types";
 
 export function ZonePicker({ value, onChange, label, zones }: { value: string; onChange: (z: string) => void; label: string; zones: string[] }) {
   const id = React.useId();
@@ -17,17 +16,15 @@ export function ZonePicker({ value, onChange, label, zones }: { value: string; o
   );
 }
 
-export default function TimezoneEngine(_: EngineProps) {
+export default function TimezoneEngine() {
   const zones = React.useMemo(() => listTimeZones(), []);
-  const [from, setFrom] = React.useState("Asia/Kolkata");
+  // Engines render only in the browser, so the initial values can come from the user's clock and zone.
+  const [from, setFrom] = React.useState(() => localZone());
   const [targets, setTargets] = React.useState(["America/New_York", "Europe/London", "UTC"]);
-  const [date, setDate] = React.useState("");
-  const [time, setTime] = React.useState("");
-  React.useEffect(() => {
-    const z = localZone(); setFrom(z);
-    const n = new Date(); const p = (x: number) => String(x).padStart(2, "0");
-    setDate(`${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`); setTime(`${p(n.getHours())}:${p(n.getMinutes())}`);
-  }, []);
+  const [start] = React.useState(() => new Date());
+  const pad = (x: number) => String(x).padStart(2, "0");
+  const [date, setDate] = React.useState(() => `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`);
+  const [time, setTime] = React.useState(() => `${pad(start.getHours())}:${pad(start.getMinutes())}`);
   const valid = (z: string) => zones.includes(z);
   const [y, mo, d] = date.split("-").map(Number); const [h, mi] = time.split(":").map(Number);
   const instant = valid(from) && y && Number.isFinite(h) ? zonedToInstant(y, mo, d, h, mi, from) : null;

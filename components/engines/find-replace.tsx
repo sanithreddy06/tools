@@ -4,7 +4,6 @@ import { escapeRe } from "@/lib/processors/text/basic";
 import { TextInputPane, TextOutputPane } from "@/components/tools/text-pane";
 import { Checkbox, Field, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
-import type { EngineProps } from "./types";
 
 export function buildRegex(find: string, o: { regex: boolean; caseSensitive: boolean; wholeWord: boolean }): RegExp {
   let src = o.regex ? find : escapeRe(find);
@@ -12,7 +11,7 @@ export function buildRegex(find: string, o: { regex: boolean; caseSensitive: boo
   return new RegExp(src, `g${o.caseSensitive ? "" : "i"}u`);
 }
 
-export default function FindReplaceEngine(_: EngineProps) {
+export default function FindReplaceEngine() {
   const [text, setText] = React.useState("");
   const [find, setFind] = React.useState("");
   const [rep, setRep] = React.useState("");

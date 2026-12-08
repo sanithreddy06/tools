@@ -7,7 +7,6 @@ import { Badge } from "@/components/ui/feedback";
 import { CopyButton } from "@/components/tools/common";
 import { LocalBackup, isArrayOf, uid } from "@/components/tools/local-data";
 import { useLocalStore } from "@/hooks/use-local-store";
-import type { EngineProps } from "./types";
 
 interface Snip { id: string; title: string; body: string; tags: string[]; used: number }
 
@@ -16,7 +15,7 @@ function fill(body: string, vals: Record<string, string>) {
   return body.replace(/\{(\w+)\}/g, (m, k) => (k === "date" && !vals[k] ? new Date().toLocaleDateString() : vals[k] ?? m));
 }
 
-export default function SnippetsEngine(_: EngineProps) {
+export default function SnippetsEngine() {
   const [snips, setSnips] = useLocalStore<Snip[]>("snippets", []);
   const [q, setQ] = React.useState("");
   const [editing, setEditing] = React.useState<Snip | null>(null);

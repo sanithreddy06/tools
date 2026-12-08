@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { useDecodedAudio } from "@/components/audio/use-decoded";
-import { decodeAudio, duration, encode, fmtTime, type Pcm } from "@/lib/processors/audio/core";
+import { duration, encode, fmtTime } from "@/lib/processors/audio/core";
 import { findSilence, removeSegments } from "@/lib/processors/audio/edit";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Waveform } from "@/components/audio/waveform";
@@ -13,9 +13,8 @@ import { DownloadButton, JobStatus, ResultCard } from "@/components/tools/common
 import { useJob } from "@/hooks/use-job";
 import { toCsv } from "@/lib/processors/data/csv";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function AudioSilenceEngine(_: EngineProps) {
+export default function AudioSilenceEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const { pcm, err, busy } = useDecodedAudio(files[0]);
   const [thr, setThr] = React.useState(-45); const [min, setMin] = React.useState(0.5); const [keep, setKeep] = React.useState(0.2);

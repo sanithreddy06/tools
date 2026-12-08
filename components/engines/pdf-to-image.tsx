@@ -39,7 +39,7 @@ export default function PdfToImageEngine({ tool }: EngineProps) {
     }
     return out;
   });
-  const res = job.state.status === "done" ? job.state.result : [];
+  const res = React.useMemo(() => (job.state.status === "done" ? job.state.result : []), [job.state]);
   React.useEffect(() => () => res.forEach((r) => URL.revokeObjectURL(r.url)), [res]);
   return (
     <div className="space-y-4">

@@ -6,7 +6,6 @@ import { Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 /**
  * Isolation model:
@@ -73,7 +72,7 @@ console.log("Async works too ✓");
 
 type Line = { level: string; text: string };
 
-export default function JsPlaygroundEngine(_: EngineProps) {
+export default function JsPlaygroundEngine() {
   const [code, setCode] = useLocalStore<string>("js-playground:code", SAMPLE);
   const [lines, setLines] = React.useState<Line[]>([]);
   const [running, setRunning] = React.useState(false);

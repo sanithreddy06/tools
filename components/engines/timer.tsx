@@ -7,11 +7,10 @@ import { Checkbox } from "@/components/ui/field";
 import { NumField, num } from "@/components/tools/calc-bits";
 import { beep } from "@/lib/audio/beep";
 import { clock } from "./stopwatch";
-import type { EngineProps } from "./types";
 
 const PRESETS = [[1, "1 min"], [3, "3 min"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [60, "1 hour"]] as const;
 
-export default function TimerEngine(_: EngineProps) {
+export default function TimerEngine() {
   const [h, setH] = React.useState("0"); const [m, setM] = React.useState("5"); const [s, setS] = React.useState("0");
   const total = ((num(h) || 0) * 3600 + (num(m) || 0) * 60 + (num(s) || 0)) * 1000;
   const [end, setEnd] = React.useState<number | null>(null);

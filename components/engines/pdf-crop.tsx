@@ -10,9 +10,8 @@ import { Checkbox, Input, Label, Slider } from "@/components/ui/field";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function PdfCropEngine(_: EngineProps) {
+export default function PdfCropEngine() {
   const job = useJob<Blob>();
   const { file, pdf, input } = usePdfInput(job.reset);
   const n = pdf.doc?.numPages ?? 0;

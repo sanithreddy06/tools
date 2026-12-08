@@ -6,11 +6,10 @@ import { Slider } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { ColourFormats, ColourInput, SwatchRow } from "@/components/tools/colour-input";
 import { useLocalStore } from "@/hooks/use-local-store";
-import type { EngineProps } from "./types";
 
 interface EyeDropperCtor { new (): { open: () => Promise<{ sRGBHex: string }> } }
 
-export default function ColourPickerEngine(_: EngineProps) {
+export default function ColourPickerEngine() {
   const [v, setV] = React.useState("#1f7a5c");
   const [saved, setSaved] = useLocalStore<string[]>("picker-saved", []);
   const [hasDropper] = React.useState(() => typeof window !== "undefined" && "EyeDropper" in window);

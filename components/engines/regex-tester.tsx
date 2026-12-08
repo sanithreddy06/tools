@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import Link from "next/link";
 import { runRegex } from "@/lib/workers/run-regex";
 import type { RegexMatch } from "@/lib/workers/regex.worker";
@@ -7,13 +8,12 @@ import { useDebounced } from "@/components/tools/text-pane";
 import { Checkbox, Field, Input, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { CopyButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
 const FLAGS = [
   ["g", "global"], ["i", "ignore case"], ["m", "multiline"], ["s", "dot-all"], ["u", "unicode"], ["y", "sticky"],
 ] as const;
 
-export default function RegexTesterEngine(_: EngineProps) {
+export default function RegexTesterEngine() {
   const [pattern, setPattern] = React.useState("(?<user>[\\w.+-]+)@(?<domain>[\\w-]+\\.[\\w.]+)");
   const [flags, setFlags] = React.useState("gu");
   const [text, setText] = React.useState("Contact asha.rao@example.in or support@saisanith.in.\nInvalid: not-an-email@, @nobody.com");
@@ -22,30 +22,18 @@ export default function RegexTesterEngine(_: EngineProps) {
   const dp = useDebounced(pattern, 200);
   const dt = useDebounced(text, 200);
   const dr = useDebounced(replace, 200);
-  const [res, setRes] = React.useState<{ matches: RegexMatch[]; truncated: boolean; replaced?: string } | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [ms, setMs] = React.useState<number | null>(null);
 
-  React.useEffect(() => {
-    if (!dp) {
-      setRes(null);
-      setError(null);
-      return;
-    }
+  // Runs in a worker with a timeout, so a catastrophic pattern can't freeze the page.
+  const run = useAsync(dp ? (signal) => {
     const t0 = performance.now();
     const job = runRegex({ pattern: dp, flags, text: dt, replace: useReplace ? dr : undefined, maxMatches: 5000 });
-    job.promise.then((r) => {
-      setMs(performance.now() - t0);
-      if (r.ok) {
-        setRes(r);
-        setError(null);
-      } else {
-        setRes(null);
-        setError(r.error);
-      }
-    });
-    return () => job.cancel();
-  }, [dp, flags, dt, dr, useReplace]);
+    signal.addEventListener("abort", () => job.cancel(), { once: true });
+    return job.promise.then((r) => ({ r, ms: performance.now() - t0 }));
+  } : null, [dp, flags, dt, dr, useReplace], undefined, { keepPrevious: true });
+  const out = run.value?.r;
+  const res: { matches: RegexMatch[]; truncated: boolean; replaced?: string } | null = out?.ok ? out : null;
+  const error = out && !out.ok ? out.error : null;
+  const ms = run.value?.ms ?? null;
 
   const highlighted = React.useMemo(() => {
     if (!res) return dt;

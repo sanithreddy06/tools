@@ -1,11 +1,11 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Select, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { CopyButton, DownloadButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
 // Minimal typing for the Web Speech API (not in TypeScript's DOM lib everywhere).
 interface SRAlt { transcript: string }
@@ -17,23 +17,18 @@ type SRCtor = { new (): SR; available?: (o: { langs: string[]; processLocally: b
 const LANGS = [["en-IN", "English (India)"], ["en-US", "English (US)"], ["en-GB", "English (UK)"], ["hi-IN", "Hindi"], ["te-IN", "Telugu"], ["ta-IN", "Tamil"], ["kn-IN", "Kannada"], ["ml-IN", "Malayalam"], ["mr-IN", "Marathi"], ["bn-IN", "Bengali"], ["gu-IN", "Gujarati"], ["es-ES", "Spanish"], ["fr-FR", "French"], ["de-DE", "German"]];
 const ERRORS: Record<string, string> = { "not-allowed": "Microphone access was blocked. Allow it in the browser's site settings and try again.", "no-speech": "No speech was heard. Check your microphone and try again.", "audio-capture": "No microphone was found.", network: "The browser's speech service couldn't be reached.", "language-not-supported": "This language isn't supported by your browser's recogniser." };
 
-export default function SpeechRecognitionEngine(_: EngineProps) {
+export default function SpeechRecognitionEngine() {
   const Ctor = (typeof window !== "undefined" ? ((window as unknown as { SpeechRecognition?: SRCtor; webkitSpeechRecognition?: SRCtor }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: SRCtor }).webkitSpeechRecognition) : undefined);
   const [lang, setLang] = React.useState("en-IN");
-  const [onDevice, setOnDevice] = React.useState<"checking" | "yes" | "no">("checking");
   const [consent, setConsent] = React.useState(false);
   const [listening, setListening] = React.useState(false);
   const [text, setText] = React.useState("");
   const [interim, setInterim] = React.useState("");
   const [err, setErr] = React.useState("");
   const rec = React.useRef<SR | null>(null);
-  React.useEffect(() => {
-    let live = true;
-    setOnDevice("checking");
-    if (!Ctor?.available) { setOnDevice("no"); return; }
-    Ctor.available({ langs: [lang], processLocally: true }).then((s) => live && setOnDevice(s === "available" ? "yes" : "no"), () => live && setOnDevice("no"));
-    return () => { live = false; };
-  }, [Ctor, lang]);
+  // Chrome can report whether a language model is installed for on-device recognition.
+  const avail = useAsync(Ctor?.available ? () => Ctor.available!({ langs: [lang], processLocally: true }) : null, [Ctor, lang]);
+  const onDevice: "checking" | "yes" | "no" = !Ctor?.available ? "no" : avail.loading ? "checking" : avail.value === "available" ? "yes" : "no";
   React.useEffect(() => () => rec.current?.stop(), []);
   if (!Ctor) return <Alert tone="warning">This browser doesn&apos;t support speech recognition. It works in Chrome, Edge and Safari; Firefox doesn&apos;t offer it to web pages.</Alert>;
   const start = () => {

@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { FileDrop } from "@/components/upload/file-drop";
 import { TableInput, type LoadedTable } from "@/components/data/table-input";
 import { DataGrid } from "@/components/data/data-grid";
@@ -28,15 +29,8 @@ function sheetToTable(s: Sheet, header: boolean): Table {
 }
 
 function useWorkbook(file: File | undefined) {
-  const [state, setState] = React.useState<{ sheets: Sheet[] | null; err: string; loading: boolean }>({ sheets: null, err: "", loading: false });
-  React.useEffect(() => {
-    let live = true;
-    if (!file) { setState({ sheets: null, err: "", loading: false }); return; }
-    setState({ sheets: null, err: "", loading: true });
-    readAsBytes(file).then((b) => readXlsx(b)).then((sheets) => live && setState({ sheets, err: "", loading: false }), (e) => live && setState({ sheets: null, err: errorMessage(e), loading: false }));
-    return () => { live = false; };
-  }, [file]);
-  return state;
+  const r = useAsync(file ? () => readAsBytes(file).then((b) => readXlsx(b)) : null, [file]);
+  return { sheets: r.value ?? null, err: r.error ? errorMessage(r.error) : "", loading: r.loading };
 }
 
 export default function SpreadsheetEngine({ tool }: EngineProps) {

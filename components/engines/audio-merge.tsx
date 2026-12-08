@@ -9,9 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Segmented, Slider } from "@/components/ui/field";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
-import type { EngineProps } from "./types";
 
-export default function AudioMergeEngine(_: EngineProps) {
+export default function AudioMergeEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [join, setJoin] = React.useState<"none" | "gap" | "xfade">("none");
   const [sec, setSec] = React.useState(1);

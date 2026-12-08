@@ -7,14 +7,13 @@ import { LocalBackup } from "@/components/tools/local-data";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { printHtml, escapeHtml } from "@/lib/files/print";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 interface Day { slots: Record<string, string>; top: string[]; done: boolean[]; notes: string }
 type Store = Record<string, Day>;
 const empty = (): Day => ({ slots: {}, top: ["", "", ""], done: [false, false, false], notes: "" });
 const key = (d: Date) => d.toLocaleDateString("en-CA");
 
-export default function PlannerEngine(_: EngineProps) {
+export default function PlannerEngine() {
   const [store, setStore] = useLocalStore<Store>("planner", {});
   const [prefs, setPrefs] = useLocalStore<{ start: number; end: number; step: 30 | 60 }>("planner-prefs", { start: 7, end: 21, step: 60 });
   const [date, setDate] = React.useState(() => key(new Date()));

@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { CopyButton } from "@/components/tools/common";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 const SAMPLE = JSON.stringify({ store: { name: "Chai Point", open: true, rating: 4.6, address: { city: "Bengaluru", pin: "560001" }, menu: [{ item: "Masala chai", price: 40, tags: ["hot", "classic"] }, { item: "Samosa", price: 25, tags: [] }, { item: "Filter coffee", price: 45, tags: ["hot"] }], manager: null } }, null, 2);
 
@@ -67,7 +66,7 @@ function Node({ k, v, path, depth, open, q, onSelect, selected }: { k: string | 
   );
 }
 
-export default function JsonTreeEngine(_: EngineProps) {
+export default function JsonTreeEngine() {
   const [text, setText] = React.useState("");
   const [q, setQ] = React.useState("");
   const [open, setOpen] = React.useState(2);

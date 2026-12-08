@@ -3,7 +3,6 @@ import * as React from "react";
 import { Input, Label, Select } from "@/components/ui/field";
 import { CopyButton } from "@/components/tools/common";
 import { Alert } from "@/components/ui/feedback";
-import type { EngineProps } from "./types";
 
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
 export function parseBig(s: string, base: number): bigint {
@@ -22,7 +21,7 @@ export function parseBig(s: string, base: number): bigint {
 }
 const group = (s: string, n: number) => s.replace(new RegExp(`\\B(?=(.{${n}})+$)`, "g"), " ");
 
-export default function NumberBaseEngine(_: EngineProps) {
+export default function NumberBaseEngine() {
   const [value, setValue] = React.useState("255");
   const [base, setBase] = React.useState(10);
   const [custom, setCustom] = React.useState(36);

@@ -10,9 +10,8 @@ import { NumField, num } from "@/components/tools/calc-bits";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function PdfPageSizeEngine(_: EngineProps) {
+export default function PdfPageSizeEngine() {
   const job = useJob<Blob>();
   const { file, pdf, input, ready } = usePdfInput(job.reset);
   const [size, setSize] = React.useState("A4");

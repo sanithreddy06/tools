@@ -49,7 +49,6 @@ export function minifyHtml(html: string, opts: { removeComments?: boolean; colla
     s = s.replace(/\s+/g, " ").replace(/>\s+</g, "><").replace(/\s+>/g, ">").trim();
     // Restore a single space between inline elements that had whitespace (e.g. "<b>a</b> <i>b</i>").
   }
-  // eslint-disable-next-line no-control-regex
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[Number(i)]);
 }
 

@@ -11,7 +11,6 @@ import { DownloadButton } from "@/components/tools/common";
 import { Alert, Spinner } from "@/components/ui/feedback";
 import { useObjectUrl } from "@/hooks/use-object-url";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
 const KINDS = Object.keys(CVD) as (keyof typeof CVD)[];
 const LABEL: Record<string, string> = { protanopia: "Protanopia (no red cones)", deuteranopia: "Deuteranopia (no green cones)", tritanopia: "Tritanopia (no blue cones)", achromatopsia: "Achromatopsia (no colour)" };
@@ -83,7 +82,7 @@ function ColourMode() {
   );
 }
 
-export default function ColourBlindEngine(_: EngineProps) {
+export default function ColourBlindEngine() {
   const [mode, setMode] = React.useState<"colour" | "image">("image");
   return (
     <div className="space-y-4">

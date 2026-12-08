@@ -4,7 +4,6 @@ import { Plus, Trash2 } from "lucide-react";
 import { Input, Label, Segmented, Checkbox } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { BigResult, fmt } from "@/components/tools/calc-bits";
-import type { EngineProps } from "./types";
 
 const toMin = (t: string) => { const m = t.match(/^(\d{1,2}):(\d{2})$/); return m ? +m[1] * 60 + +m[2] : NaN; };
 const hm = (min: number) => { const s = min < 0 ? "−" : ""; const a = Math.abs(Math.round(min)); return `${s}${Math.floor(a / 60)} h ${String(a % 60).padStart(2, "0")} min`; };
@@ -21,7 +20,7 @@ export function parseDuration(s: string): number {
   return any ? total : NaN;
 }
 
-export default function TimeDurationEngine(_: EngineProps) {
+export default function TimeDurationEngine() {
   const [mode, setMode] = React.useState<"between" | "sum">("between");
   const [a, setA] = React.useState("09:30"); const [b, setB] = React.useState("18:15");
   const [brk, setBrk] = React.useState("45m");

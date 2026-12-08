@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { KeyValue } from "@/components/ui/panel";
 import { Alert } from "@/components/ui/feedback";
 import { CopyButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
 function relative(ms: number): string {
   const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
@@ -16,7 +15,7 @@ function relative(ms: number): string {
   return "";
 }
 
-export default function TimestampEngine(_: EngineProps) {
+export default function TimestampEngine() {
   const zones = React.useMemo(() => listTimeZones(), []);
   const [zone, setZone] = React.useState(() => localZone());
   const [now, setNow] = React.useState(() => Date.now());

@@ -5,9 +5,8 @@ import { TextInputPane, useDebounced } from "@/components/tools/text-pane";
 import { Checkbox, Field, Input, Segmented } from "@/components/ui/field";
 import { CopyButton } from "@/components/tools/common";
 import Link from "next/link";
-import type { EngineProps } from "./types";
 
-export default function HashTextEngine(_: EngineProps) {
+export default function HashTextEngine() {
   const [text, setText] = React.useState("");
   const [useHmac, setUseHmac] = React.useState(false);
   const [key, setKey] = React.useState("");

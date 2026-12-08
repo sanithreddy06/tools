@@ -8,9 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Label, Select, Slider } from "@/components/ui/field";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
-import type { EngineProps } from "./types";
 
-export default function ImageToPdfEngine(_: EngineProps) {
+export default function ImageToPdfEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [o, setO] = React.useState<ImagesToPdfOpts>({ pageSize: "A4", orientation: "auto", marginMm: 10, fit: "contain", jpegQuality: 0.92 });
   const job = useJob<Blob>();

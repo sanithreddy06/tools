@@ -7,12 +7,11 @@ import { Alert } from "@/components/ui/feedback";
 import { CopyButton } from "@/components/tools/common";
 import { uid } from "@/components/tools/local-data";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 interface Item { id: string; text: string; at: number; pinned?: boolean }
 
 /** Session-only: items live in component state and disappear when the tab closes. */
-export default function ClipboardEngine(_: EngineProps) {
+export default function ClipboardEngine() {
   const [items, setItems] = React.useState<Item[]>([]);
   const [draft, setDraft] = React.useState("");
   const [q, setQ] = React.useState("");

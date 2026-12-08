@@ -9,9 +9,8 @@ import { bytesToBase64 } from "@/lib/processors/text/encoding";
 import { detectType } from "@/lib/files/signature";
 import { baseName, formatBytes } from "@/lib/files/format";
 import { useObjectUrl } from "@/hooks/use-object-url";
-import type { EngineProps } from "./types";
 
-export default function ImageBase64Engine(_: EngineProps) {
+export default function ImageBase64Engine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [as, setAs] = React.useState<"datauri" | "raw" | "css" | "html" | "md">("datauri");
   const url = useObjectUrl(files[0]);

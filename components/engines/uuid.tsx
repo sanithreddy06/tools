@@ -7,18 +7,19 @@ import { Checkbox, Field, Input, NumberInput, Segmented } from "@/components/ui/
 import { Textarea } from "@/components/ui/field";
 import { CopyButton, DownloadButton } from "@/components/tools/common";
 import { Alert } from "@/components/ui/feedback";
-import type { EngineProps } from "./types";
 
-export default function UuidEngine(_: EngineProps) {
+export default function UuidEngine() {
   const [version, setVersion] = React.useState<"4" | "7">("4");
   const [count, setCount] = React.useState<number | "">(10);
   const [upper, setUpper] = React.useState(false);
   const [hyphens, setHyphens] = React.useState(true);
   const [braces, setBraces] = React.useState(false);
-  const [list, setList] = React.useState<string[]>([]);
+  const [nonce, setNonce] = React.useState(0);
   const [check, setCheck] = React.useState("");
 
-  const generate = React.useCallback(() => {
+  const generate = () => setNonce((x) => x + 1);
+  const list = React.useMemo(() => {
+    void nonce; // a new nonce means a fresh batch
     const n = Math.min(10000, Math.max(1, Number(count) || 1));
     const out: string[] = [];
     for (let i = 0; i < n; i++) {
@@ -28,10 +29,8 @@ export default function UuidEngine(_: EngineProps) {
       if (braces) u = `{${u}}`;
       out.push(u);
     }
-    setList(out);
-  }, [count, version, upper, hyphens, braces]);
-
-  React.useEffect(() => generate(), [generate]);
+    return out;
+  }, [count, version, upper, hyphens, braces, nonce]);
   const parsed = check.trim() ? parseUuid(check) : null;
   const text = list.join("\n");
 

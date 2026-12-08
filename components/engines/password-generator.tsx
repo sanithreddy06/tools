@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, Field, NumberInput, Segmented, Select, Slider } from "@/components/ui/field";
 import { CopyButton } from "@/components/tools/common";
 import { useLocalStore } from "@/hooks/use-local-store";
-import type { EngineProps } from "./types";
 
 function strengthLabel(bits: number) {
   if (bits < 40) return ["Weak", "bg-danger"];
@@ -15,7 +14,7 @@ function strengthLabel(bits: number) {
   return ["Very strong", "bg-success"];
 }
 
-export default function PasswordGeneratorEngine(_: EngineProps) {
+export default function PasswordGeneratorEngine() {
   const [mode, setMode] = useLocalStore<"password" | "passphrase">("pw:mode", "password");
   const [o, setO] = useLocalStore<PasswordOptions>("pw:opts", { length: 20, lower: true, upper: true, digits: true, symbols: true, excludeAmbiguous: false });
   const [words, setWords] = useLocalStore<number>("pw:words", 5);

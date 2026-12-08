@@ -5,11 +5,10 @@ import { Label, Segmented, Textarea, Input } from "@/components/ui/field";
 import { SwatchRow } from "@/components/tools/colour-input";
 import { CopyButton, DownloadButton } from "@/components/tools/common";
 import { slugify } from "@/lib/processors/text/basic";
-import type { EngineProps } from "./types";
 
 type Fmt = "css" | "scss" | "json" | "tailwind" | "tailwind3";
 
-export default function ColourExportEngine(_: EngineProps) {
+export default function ColourExportEngine() {
   const [input, setInput] = React.useState("primary #1f7a5c\nsecondary #e9c46a\naccent #e76f51\nink #1b1b1b\npaper #faf7f2");
   const [format, setFormat] = React.useState<Fmt>("css");
   const [notation, setNotation] = React.useState<"hex" | "rgb" | "hsl" | "oklch">("hex");

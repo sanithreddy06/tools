@@ -6,7 +6,6 @@ import { Checkbox, Segmented } from "@/components/ui/field";
 import { NumField, num } from "@/components/tools/calc-bits";
 import { CopyButton, DownloadButton } from "@/components/tools/common";
 import { randomInt } from "@/lib/processors/crypto/random";
-import type { EngineProps } from "./types";
 
 const WORDS = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum curabitur pretium tincidunt lacus nulla gravida orci a odio nullam varius turpis et commodo pharetra est eros bibendum elit nec luctus magna felis sollicitudin mauris integer in mauris eu nibh euismod gravida duis ac tellus et risus vulputate vehicula donec lobortis risus a elit etiam tempor ut ullamcorper ligula eu tempor congue eros est euismod turpis id tincidunt sapien risus a quam maecenas fermentum consequat mi donec fermentum pellentesque malesuada nulla a mi duis sapien sem aliquet nec commodo eget consequat quis neque aliquam faucibus".split(" ");
 const LEAD = "Lorem ipsum dolor sit amet, consectetur adipiscing elit";
@@ -19,7 +18,7 @@ function sentence() {
 }
 const para = () => Array.from({ length: 3 + randomInt(4) }, sentence).join(" ");
 
-export default function LoremEngine(_: EngineProps) {
+export default function LoremEngine() {
   const [unit, setUnit] = React.useState<"paragraphs" | "sentences" | "words" | "list">("paragraphs");
   const [count, setCount] = React.useState("3");
   const [lead, setLead] = React.useState(true);

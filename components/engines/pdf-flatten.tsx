@@ -9,9 +9,8 @@ import { Alert } from "@/components/ui/feedback";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function PdfFlattenEngine(_: EngineProps) {
+export default function PdfFlattenEngine() {
   const job = useJob<{ blob: Blob; fields: number }>();
   const { file, pdf, input, ready } = usePdfInput(job.reset);
   const run = () => job.run(async () => flattenPdf(await loadPdf(file!, { password: pdf.password })));

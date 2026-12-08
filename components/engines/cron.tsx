@@ -3,14 +3,13 @@ import * as React from "react";
 import { Field, Input, Select } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { listTimeZones, localZone, formatInZone } from "@/lib/processors/calc/timezone";
-import type { EngineProps } from "./types";
 
 const PRESETS = [
   ["*/5 * * * *", "Every 5 minutes"], ["0 * * * *", "Hourly"], ["0 9 * * 1-5", "09:00 on weekdays"], ["30 18 * * 5", "18:30 every Friday"],
   ["0 0 1 * *", "Midnight on the 1st"], ["0 0 * * 0", "Weekly (Sunday)"], ["15 2 1 1 *", "02:15 on 1 January"], ["0 */6 * * *", "Every 6 hours"],
 ];
 
-export default function CronEngine(_: EngineProps) {
+export default function CronEngine() {
   const [expr, setExpr] = React.useState("0 9 * * 1-5");
   const zones = React.useMemo(() => listTimeZones(), []);
   const [zone, setZone] = React.useState(() => localZone());

@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Field, Select, Textarea, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { CopyButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
 const ALGS: { value: JwtAlg; label: string; note: string }[] = [
   { value: "HS256", label: "HS256 — HMAC SHA-256", note: "Symmetric: the same secret signs and verifies. Use a random secret of at least 32 bytes." },
@@ -20,7 +19,7 @@ const ALGS: { value: JwtAlg; label: string; note: string }[] = [
   { value: "ES384", label: "ES384 — ECDSA P-384", note: "Asymmetric elliptic-curve, P-384." },
 ];
 
-export default function JwtSignEngine(_: EngineProps) {
+export default function JwtSignEngine() {
   const [alg, setAlg] = React.useState<JwtAlg>("HS256");
   const [payload, setPayload] = React.useState(() => { const now = Math.floor(Date.now() / 1000); return JSON.stringify({ sub: "user-123", name: "Test User", iat: now, exp: now + 3600 }, null, 2); });
   const [headerExtra, setHeaderExtra] = React.useState('{\n  "kid": "test-key"\n}');

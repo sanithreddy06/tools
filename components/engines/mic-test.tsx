@@ -6,9 +6,8 @@ import { Alert } from "@/components/ui/feedback";
 import { Label, Select } from "@/components/ui/field";
 import { KeyValue } from "@/components/ui/panel";
 import { LevelMeter } from "./audio-recorder";
-import type { EngineProps } from "./types";
 
-export default function MicTestEngine(_: EngineProps) {
+export default function MicTestEngine() {
   const [stream, setStream] = React.useState<MediaStream | null>(null);
   const [devices, setDevices] = React.useState<MediaDeviceInfo[]>([]);
   const [device, setDevice] = React.useState("");

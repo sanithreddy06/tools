@@ -2,7 +2,7 @@
 import * as React from "react";
 import { useDecodedAudio } from "@/components/audio/use-decoded";
 import { Pause, Play, ImageDown } from "lucide-react";
-import { decodeAudio, duration, fmtTime, type Pcm } from "@/lib/processors/audio/core";
+import { duration, fmtTime } from "@/lib/processors/audio/core";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Waveform, usePcmPlayer } from "@/components/audio/waveform";
 import { Button } from "@/components/ui/button";
@@ -12,9 +12,8 @@ import { ColourInput } from "@/components/tools/colour-input";
 import { canvasToBlob } from "@/lib/processors/image/canvas";
 import { downloadBlob } from "@/lib/files/download";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function AudioWaveformEngine(_: EngineProps) {
+export default function AudioWaveformEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const { pcm, err, busy } = useDecodedAudio(files[0]);
   const [zoom, setZoom] = React.useState(1);

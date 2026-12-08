@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { TRANSFORMS, defaultOptions, type OptValues, type TransformResult } from "@/lib/processors/text/transforms";
 import { TextInputPane, TextOutputPane, useDebounced } from "@/components/tools/text-pane";
 import { OptionsForm } from "@/components/tools/options-form";
@@ -15,28 +16,10 @@ export default function TextTransformEngine({ tool }: EngineProps) {
   const [opts, setOpts] = useLocalStore<OptValues>(`opts:${tool.id}`, t ? defaultOptions(t) : {});
   const merged = React.useMemo(() => ({ ...(t ? defaultOptions(t) : {}), ...opts }), [t, opts]);
   const debounced = useDebounced(input, t?.heavy ? 350 : 120);
-  const [result, setResult] = React.useState<TransformResult | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState(false);
 
-  React.useEffect(() => {
-    if (!t) return;
-    let alive = true;
-    if (!debounced) {
-      setResult(null);
-      setError(null);
-      return;
-    }
-    setBusy(true);
-    Promise.resolve()
-      .then(() => t.run(debounced, merged))
-      .then((r) => alive && (setResult(r), setError(null)))
-      .catch((e) => alive && (setError(errorMessage(e)), setResult(null)))
-      .finally(() => alive && setBusy(false));
-    return () => {
-      alive = false;
-    };
-  }, [debounced, merged, t]);
+  const run = useAsync(t && debounced ? async (): Promise<TransformResult> => t.run(debounced, merged) : null, [debounced, merged, t], undefined, { keepPrevious: true });
+  const result = run.value ?? null, busy = run.loading;
+  const error = run.error ? errorMessage(run.error) : null;
 
   if (!t) return <Alert tone="danger">This tool is misconfigured (unknown transform “{op}”).</Alert>;
 

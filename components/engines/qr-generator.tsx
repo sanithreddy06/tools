@@ -1,17 +1,17 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { ColourInput } from "@/components/tools/colour-input";
 import { Field, Input, Select, Slider, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { DownloadButton } from "@/components/tools/common";
 import { contrastRatio, parseColour } from "@/lib/processors/colour/colour";
 import { base64ToBytes } from "@/lib/processors/text/encoding";
-import type { EngineProps } from "./types";
 
 type Kind = "text" | "url" | "wifi" | "email" | "phone" | "sms" | "vcard" | "upi";
 const esc = (s: string) => s.replace(/([\;,:"])/g, "\\$1");
 
-export default function QrGeneratorEngine(_: EngineProps) {
+export default function QrGeneratorEngine() {
   const [kind, setKind] = React.useState<Kind>("url");
   const [f, setF] = React.useState<Record<string, string>>({ url: "https://tools.saisanith.in", text: "", ssid: "", password: "", security: "WPA", hidden: "", email: "", subject: "", body: "", phone: "", message: "", name: "", org: "", title: "", vphone: "", vemail: "", website: "", upi: "", payee: "", amount: "" });
   const [ecl, setEcl] = React.useState<"L" | "M" | "Q" | "H">("M");
@@ -19,10 +19,6 @@ export default function QrGeneratorEngine(_: EngineProps) {
   const [margin, setMargin] = React.useState(4);
   const [fg, setFg] = React.useState("#111111");
   const [bg, setBg] = React.useState("#ffffff");
-  const [png, setPng] = React.useState<Blob | null>(null);
-  const [svg, setSvg] = React.useState("");
-  const [dataUrl, setDataUrl] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
 
   const payload = React.useMemo(() => {
@@ -38,35 +34,15 @@ export default function QrGeneratorEngine(_: EngineProps) {
     }
   }, [kind, f]);
 
-  React.useEffect(() => {
-    let alive = true;
-    if (!payload) {
-      setPng(null);
-      setSvg("");
-      setDataUrl("");
-      return;
-    }
-    (async () => {
-      try {
-        const QR = await import("qrcode");
-        const color = { dark: fg, light: bg };
-        const opts = { errorCorrectionLevel: ecl, margin, width: size, color };
-        const url = await QR.toDataURL(payload, opts);
-        const s = await QR.toString(payload, { ...opts, type: "svg" });
-        const blob = new Blob([base64ToBytes(url) as BlobPart], { type: "image/png" });
-        if (!alive) return;
-        setDataUrl(url);
-        setPng(blob);
-        setSvg(s);
-        setError(null);
-      } catch (e) {
-        if (alive) setError((e as Error).message);
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [payload, ecl, size, margin, fg, bg]);
+  const qr = useAsync(payload ? async () => {
+    const QR = await import("qrcode");
+    const opts = { errorCorrectionLevel: ecl, margin, width: size, color: { dark: fg, light: bg } };
+    const dataUrl = await QR.toDataURL(payload, opts);
+    const svg = await QR.toString(payload, { ...opts, type: "svg" });
+    return { dataUrl, svg, png: new Blob([base64ToBytes(dataUrl) as BlobPart], { type: "image/png" }) };
+  } : null, [payload, ecl, size, margin, fg, bg], undefined, { keepPrevious: true });
+  const png = qr.value?.png ?? null, svg = qr.value?.svg ?? "", dataUrl = qr.value?.dataUrl ?? "";
+  const error = qr.error ? (qr.error as Error).message : null;
 
   const F = parseColour(fg), B = parseColour(bg);
   const lowContrast = F && B && contrastRatio(F, B) < 3;

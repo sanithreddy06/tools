@@ -14,7 +14,6 @@ import { sanitizeHtml } from "@/lib/processors/code/sanitize";
 import { formatBytes } from "@/lib/files/format";
 import { useObjectUrl } from "@/hooks/use-object-url";
 import { errorMessage } from "@/hooks/use-job";
-import type { EngineProps } from "./types";
 
 const TEXT_LIMIT = 2 * 1024 * 1024;
 type View =
@@ -46,7 +45,7 @@ async function buildView(f: File, det: Detected | null): Promise<View> {
   return { kind: "none", reason: det ? `${det.label} files can't be previewed in the browser.` : "This file type isn't recognised, so it can't be previewed. Try the hex viewer to look at its bytes." };
 }
 
-export default function FilePreviewEngine(_: EngineProps) {
+export default function FilePreviewEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const f = files[0];
   const res = useAsync(f ? async () => {

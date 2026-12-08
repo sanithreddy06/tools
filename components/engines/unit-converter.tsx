@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useDerivedState } from "@/hooks/use-derived-state";
 import { ArrowLeftRight } from "lucide-react";
 import { QUANTITIES, convert, fmtNum, getQuantity } from "@/lib/processors/calc/units";
 import { Select, Label } from "@/components/ui/field";
@@ -17,10 +18,9 @@ export default function UnitConverterEngine({ tool }: EngineProps) {
   const fixed = cfg(tool, "quantity", "all");
   const [qid, setQid] = React.useState(fixed === "all" ? "length" : fixed);
   const q = getQuantity(qid);
-  const [from, setFrom] = React.useState(DEFAULTS[qid][0]);
-  const [to, setTo] = React.useState(DEFAULTS[qid][1]);
+  const [from, setFrom] = useDerivedState(qid, (id) => DEFAULTS[id][0]);
+  const [to, setTo] = useDerivedState(qid, (id) => DEFAULTS[id][1]);
   const [value, setValue] = React.useState("1");
-  React.useEffect(() => { setFrom(DEFAULTS[qid][0]); setTo(DEFAULTS[qid][1]); }, [qid]);
   const fu = q.units.find((u) => u.id === from) ?? q.units[0];
   const tu = q.units.find((u) => u.id === to) ?? q.units[1];
   const v = num(value);

@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/field";
 import { LocalBackup, isArrayOf, uid } from "@/components/tools/local-data";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 interface Habit { id: string; name: string; days: string[]; created: number }
 const key = (d: Date) => d.toLocaleDateString("en-CA");
@@ -23,7 +22,7 @@ export function streaks(days: string[], today = new Date()): { current: number; 
   return { current, best };
 }
 
-export default function HabitsEngine(_: EngineProps) {
+export default function HabitsEngine() {
   const [habits, setHabits] = useLocalStore<Habit[]>("habits", []);
   const [name, setName] = React.useState("");
   const [offset, setOffset] = React.useState(0);

@@ -10,7 +10,6 @@ import { DownloadButton } from "@/components/tools/common";
 import { downloadBlob } from "@/lib/files/download";
 import { parseCsv, toCsv } from "@/lib/processors/data/csv";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
 let sqlPromise: Promise<SqlJsStatic> | null = null;
 function loadSql() {
@@ -32,7 +31,7 @@ ORDER BY total DESC;`;
 
 interface Result { columns: string[]; values: unknown[][] }
 
-export default function SqlPlaygroundEngine(_: EngineProps) {
+export default function SqlPlaygroundEngine() {
   const db = React.useRef<Database | null>(null);
   const [ready, setReady] = React.useState(false);
   const [loadErr, setLoadErr] = React.useState<string | null>(null);

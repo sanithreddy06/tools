@@ -6,9 +6,8 @@ import { Alert } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { KeyValue } from "@/components/ui/panel";
 import { CopyButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
-export default function UrlParserEngine(_: EngineProps) {
+export default function UrlParserEngine() {
   const [raw, setRaw] = React.useState("https://user:pass@tools.saisanith.in:8443/tools/merge-pdf?utm_source=newsletter&ref=home&tags=a&tags=b#how-to");
   let url: URL | null = null;
   let error: string | null = null;

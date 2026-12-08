@@ -10,9 +10,8 @@ import { Alert } from "@/components/ui/feedback";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function PdfProtectEngine(_: EngineProps) {
+export default function PdfProtectEngine() {
   const job = useJob<Blob>();
   const { file, pdf, input, ready } = usePdfInput(job.reset);
   const [pw, setPw] = React.useState(""); const [pw2, setPw2] = React.useState("");

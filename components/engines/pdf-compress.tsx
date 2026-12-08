@@ -11,9 +11,8 @@ import { Alert } from "@/components/ui/feedback";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function PdfCompressEngine(_: EngineProps) {
+export default function PdfCompressEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const pdf = usePdfjs(files[0]);
   const [mode, setMode] = React.useState<"lossless" | "images">("lossless");

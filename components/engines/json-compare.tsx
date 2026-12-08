@@ -9,12 +9,11 @@ import { Stat } from "@/components/ui/panel";
 import { CopyButton } from "@/components/tools/common";
 import { diffJson, type DiffKind } from "@/lib/processors/data/json-diff";
 import { errorMessage } from "@/hooks/use-job";
-import type { EngineProps } from "./types";
 
 const show = (v: unknown) => { const s = JSON.stringify(v); return s === undefined ? "undefined" : s.length > 160 ? `${s.slice(0, 157)}…` : s; };
 const TONE: Record<DiffKind, "success" | "danger" | "warning" | "accent"> = { added: "success", removed: "danger", changed: "warning", type: "accent" };
 
-export default function JsonCompareEngine(_: EngineProps) {
+export default function JsonCompareEngine() {
   const a = useJsonText(), b = useJsonText();
   const [ignoreOrder, setIgnoreOrder] = React.useState(false);
   const [ignoreCase, setIgnoreCase] = React.useState(false);

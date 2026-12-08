@@ -9,9 +9,8 @@ import { Segmented } from "@/components/ui/field";
 import { Stat } from "@/components/ui/panel";
 import { JobStatus } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
-import type { EngineProps } from "./types";
 
-export default function PdfCompareEngine(_: EngineProps) {
+export default function PdfCompareEngine() {
   const [a, setA] = React.useState<File[]>([]);
   const [b, setB] = React.useState<File[]>([]);
   const [gran, setGran] = React.useState<"words" | "lines">("words");

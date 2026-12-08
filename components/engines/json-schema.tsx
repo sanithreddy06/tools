@@ -6,7 +6,6 @@ import { Field, Select } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/hooks/use-job";
-import type { EngineProps } from "./types";
 
 const SAMPLE_SCHEMA = `{
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -29,7 +28,7 @@ function draftFrom(schema: unknown): SchemaDraft {
   return "2020-12";
 }
 
-export default function JsonSchemaEngine(_: EngineProps) {
+export default function JsonSchemaEngine() {
   const schema = useJsonText(), data = useJsonText();
   const [draft, setDraft] = React.useState<"auto" | SchemaDraft>("auto");
   let result: { valid: boolean; errors: { path: string; msg: string; keyword: string; at: string }[] } | null = null, err = "";

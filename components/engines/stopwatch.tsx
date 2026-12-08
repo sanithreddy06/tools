@@ -3,14 +3,13 @@ import * as React from "react";
 import { Flag, Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
 export const clock = (ms: number, cs = true) => {
   const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000), c = Math.floor((ms % 1000) / 10);
   return `${h ? `${h}:` : ""}${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}${cs ? `.${String(c).padStart(2, "0")}` : ""}`;
 };
 
-export default function StopwatchEngine(_: EngineProps) {
+export default function StopwatchEngine() {
   const [start, setStart] = React.useState<number | null>(null);
   const [acc, setAcc] = React.useState(0);
   const [laps, setLaps] = React.useState<number[]>([]);

@@ -8,9 +8,8 @@ import { Alert } from "@/components/ui/feedback";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function PdfRepairEngine(_: EngineProps) {
+export default function PdfRepairEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const job = useJob<{ blob: Blob; pages: number; skipped: number }>();
   const res = job.state.status === "done" ? job.state.result : null;

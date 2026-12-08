@@ -4,11 +4,10 @@ import { summarize } from "@/lib/processors/text/basic";
 import { TextInputPane } from "@/components/tools/text-pane";
 import { Slider } from "@/components/ui/field";
 import { CopyButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
 const SAMPLE = `India's digital public infrastructure has grown rapidly over the past decade. The Unified Payments Interface now handles billions of transactions every month. Small merchants accept payments with a printed QR code instead of a card terminal. Aadhaar-based identity checks made it easier to open bank accounts remotely. Critics point out that digital systems can exclude people without reliable internet access. Offline payment options and assisted service centres are being expanded in response. Many other countries are studying the model for their own payment systems. The long-term success will depend on privacy safeguards and continued public trust.`;
 
-export default function SummarizerEngine(_: EngineProps) {
+export default function SummarizerEngine() {
   const [text, setText] = React.useState("");
   const [count, setCount] = React.useState(3);
   const r = React.useMemo(() => summarize(text, count), [text, count]);

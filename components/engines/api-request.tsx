@@ -7,11 +7,10 @@ import { Alert, Badge } from "@/components/ui/feedback";
 import { CopyButton, JobStatus } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { formatBytes } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
 interface Resp { status: number; statusText: string; ms: number; headers: [string, string][]; body: string; size: number; type: string; url: string; redirected: boolean }
 
-export default function ApiRequestEngine(_: EngineProps) {
+export default function ApiRequestEngine() {
   const [method, setMethod] = React.useState("GET");
   const [url, setUrl] = React.useState("https://httpbin.org/get?hello=world");
   const [headers, setHeaders] = React.useState<[string, string][]>([["Accept", "application/json"]]);

@@ -5,9 +5,8 @@ import { Alert } from "@/components/ui/feedback";
 import { BigResult } from "@/components/tools/calc-bits";
 import { KeyValue } from "@/components/ui/panel";
 import { fracStr, mixed, op, parseFrac, toDecimal } from "@/lib/processors/calc/fraction";
-import type { EngineProps } from "./types";
 
-export default function FractionEngine(_: EngineProps) {
+export default function FractionEngine() {
   const [a, setA] = React.useState("1 1/2");
   const [b, setB] = React.useState("3/4");
   const [o, setO] = React.useState<"+" | "-" | "×" | "÷">("+");

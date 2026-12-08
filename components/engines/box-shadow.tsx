@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, Slider } from "@/components/ui/field";
 import { CopyButton } from "@/components/tools/common";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 interface Layer { x: number; y: number; blur: number; spread: number; colour: string; opacity: number; inset: boolean }
 const layerCss = (l: Layer) => {
@@ -15,7 +14,7 @@ const layerCss = (l: Layer) => {
   return `${l.inset ? "inset " : ""}${l.x}px ${l.y}px ${l.blur}px ${l.spread}px rgb(${c.r} ${c.g} ${c.b} / ${(l.opacity / 100).toFixed(2)})`;
 };
 
-export default function BoxShadowEngine(_: EngineProps) {
+export default function BoxShadowEngine() {
   const [layers, setLayers] = React.useState<Layer[]>([
     { x: 0, y: 1, blur: 2, spread: 0, colour: "#1c1917", opacity: 6, inset: false },
     { x: 0, y: 8, blur: 24, spread: -6, colour: "#1c1917", opacity: 18, inset: false },

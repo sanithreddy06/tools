@@ -127,7 +127,6 @@ export function cleanTable(t: Table, o: CleanOptions): { table: Table; changes: 
   let rows = t.rows.map((r) => r.map((c) => {
     let v = c ?? "";
     const before = v;
-    // eslint-disable-next-line no-control-regex
     if (o.removeNonPrintable) v = v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f​-‍﻿]/g, "");
     if (o.trim) v = v.trim();
     if (o.collapseSpaces) v = v.replace(/[ \t ]+/g, " ");

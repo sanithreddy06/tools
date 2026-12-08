@@ -5,7 +5,6 @@ import { contrastRatio, parseColour, rgbToHex, suggestContrast, wcagLevels } fro
 import { ColourInput } from "@/components/tools/colour-input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 function Pass({ ok, label }: { ok: boolean; label: string }) {
   return (
@@ -16,7 +15,7 @@ function Pass({ ok, label }: { ok: boolean; label: string }) {
   );
 }
 
-export default function ContrastEngine(_: EngineProps) {
+export default function ContrastEngine() {
   const [fg, setFg] = React.useState("#4a4a4a");
   const [bg, setBg] = React.useState("#ffffff");
   const F = parseColour(fg), B = parseColour(bg);

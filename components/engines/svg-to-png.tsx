@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { useDerivedState } from "@/hooks/use-derived-state";
+import { useAsync } from "@/hooks/use-async";
 import { canvasToBlob, ctx2d, makeCanvas } from "@/lib/processors/image/canvas";
 import { sanitizeSvg } from "@/lib/processors/code/sanitize";
 import { FileDrop } from "@/components/upload/file-drop";
@@ -9,7 +11,6 @@ import { Alert } from "@/components/ui/feedback";
 import { ColourInput } from "@/components/tools/colour-input";
 import { ResultCard } from "@/components/tools/common";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
 function svgSize(svg: string): { w: number; h: number } {
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
@@ -21,26 +22,22 @@ function svgSize(svg: string): { w: number; h: number } {
   return { w: w || 300, h: h || 150 };
 }
 
-export default function SvgToPngEngine(_: EngineProps) {
+export default function SvgToPngEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
-  const [svg, setSvg] = React.useState("");
-  const [size, setSize] = React.useState({ w: 0, h: 0 });
   const [scale, setScale] = React.useState(2);
   const [fmt, setFmt] = React.useState<"image/png" | "image/jpeg" | "image/webp">("image/png");
   const [useBg, setUseBg] = React.useState(false);
   const [bg, setBg] = React.useState("#ffffff");
-  const [out, setOut] = React.useState<Blob | null>(null);
-  const [err, setErr] = React.useState("");
-  const [removed, setRemoved] = React.useState(0);
-  React.useEffect(() => {
-    setOut(null); setErr(""); setSvg("");
-    if (!files[0]) return;
-    files[0].text().then((t) => {
-      const { clean, removed: r } = sanitizeSvg(t);
-      if (!/<svg[\s>]/i.test(clean)) throw new Error("This file doesn't contain an SVG image.");
-      setRemoved(r); setSvg(clean); setSize(svgSize(clean));
-    }).catch((e) => setErr(e.message));
-  }, [files]);
+  const loaded = useAsync(files[0] ? async () => {
+    const { clean, removed } = sanitizeSvg(await files[0].text());
+    if (!/<svg[\s>]/i.test(clean)) throw new Error("This file doesn't contain an SVG image.");
+    return { svg: clean, removed, size: svgSize(clean) };
+  } : null, [files]);
+  const svg = loaded.value?.svg ?? "", removed = loaded.value?.removed ?? 0, size = loaded.value?.size ?? { w: 0, h: 0 };
+  // Conversion output and errors belong to the loaded file.
+  const [out, setOut] = useDerivedState(loaded.value, () => null as Blob | null);
+  const [convErr, setErr] = useDerivedState(loaded.value, () => "");
+  const err = loaded.error ? (loaded.error as Error).message : convErr;
   const W = Math.round(size.w * scale), H = Math.round(size.h * scale);
   const convert = async () => {
     setErr("");

@@ -6,9 +6,8 @@ import { fmt, rgbToHex, type RGB } from "@/lib/processors/colour/colour";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Alert } from "@/components/ui/feedback";
 import { ColourFormats, SwatchRow } from "@/components/tools/colour-input";
-import type { EngineProps } from "./types";
 
-export default function ImagePickerEngine(_: EngineProps) {
+export default function ImagePickerEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [hover, setHover] = React.useState<{ x: number; y: number; c: RGB } | null>(null);
   const [picked, setPicked] = React.useState<RGB[]>([]);

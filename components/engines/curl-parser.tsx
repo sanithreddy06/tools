@@ -6,14 +6,13 @@ import { Alert } from "@/components/ui/feedback";
 import { KeyValue } from "@/components/ui/panel";
 import { Segmented } from "@/components/ui/field";
 import { CopyButton } from "@/components/tools/common";
-import type { EngineProps } from "./types";
 
 const SAMPLE = `curl -X POST 'https://api.example.com/v1/orders?notify=true' \\
   -H 'Content-Type: application/json' \\
   -H 'Authorization: Bearer YOUR_TOKEN' \\
   --data-raw '{"item":"masala chai","qty":2}'`;
 
-export default function CurlParserEngine(_: EngineProps) {
+export default function CurlParserEngine() {
   const [cmd, setCmd] = React.useState("");
   const [lang, setLang] = React.useState<"fetch" | "python" | "json">("fetch");
   const res = React.useMemo(() => {

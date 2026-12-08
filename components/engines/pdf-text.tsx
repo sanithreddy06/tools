@@ -7,9 +7,8 @@ import { Alert } from "@/components/ui/feedback";
 import { CopyButton, DownloadButton, JobStatus } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
-export default function PdfTextEngine(_: EngineProps) {
+export default function PdfTextEngine() {
   const job = useJob<string[]>();
   const { file, pdf, input } = usePdfInput(job.reset);
   const [markers, setMarkers] = React.useState(true);

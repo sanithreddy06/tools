@@ -4,9 +4,8 @@ import { Input, Label } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { BigResult } from "@/components/tools/calc-bits";
 import { fromRoman, toRoman } from "@/lib/processors/calc/roman";
-import type { EngineProps } from "./types";
 
-export default function RomanEngine(_: EngineProps) {
+export default function RomanEngine() {
   const [v, setV] = React.useState("2026");
   const isNum = /^\s*\d+\s*$/.test(v);
   let out = "", err = "";

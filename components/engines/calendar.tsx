@@ -6,7 +6,6 @@ import { Checkbox, Segmented } from "@/components/ui/field";
 import { daysInMonth, isoWeek, todayYMD, type YMD } from "@/lib/processors/calc/dates";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { cn } from "@/lib/utils/cn";
-import type { EngineProps } from "./types";
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString("en-IN", { month: "long" }));
 
@@ -43,7 +42,7 @@ function Month({ y, m, mon, weeks, today, compact }: { y: number; m: number; mon
   );
 }
 
-export default function CalendarEngine(_: EngineProps) {
+export default function CalendarEngine() {
   const [today] = React.useState<YMD | null>(() => todayYMD());
   const [view, setView] = React.useState<"month" | "year">("month");
   const [cur, setCur] = React.useState(() => { const t = todayYMD(); return { y: t.y, m: t.m }; });

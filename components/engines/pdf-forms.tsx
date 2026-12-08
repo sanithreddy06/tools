@@ -11,7 +11,6 @@ import { Alert } from "@/components/ui/feedback";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
 import { baseName } from "@/lib/files/format";
-import type { EngineProps } from "./types";
 
 type Field =
   | { kind: "text"; name: string; value: string; multiline: boolean; max?: number; readOnly: boolean }
@@ -19,7 +18,7 @@ type Field =
   | { kind: "radio" | "dropdown" | "list"; name: string; value: string; options: string[]; readOnly: boolean }
   | { kind: "other"; name: string; type: string };
 
-export default function PdfFormsEngine(_: EngineProps) {
+export default function PdfFormsEngine() {
   const job = useJob<Blob>();
   const { file, pdf, input } = usePdfInput(job.reset);
   const [flatten, setFlatten] = React.useState(false);

@@ -10,11 +10,10 @@ import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob, errorMessage } from "@/hooks/use-job";
 import { computeNames, DEFAULT_RULE, type RenameRule } from "@/lib/processors/files/rename";
 import { createZip } from "@/lib/processors/archive/zip";
-import type { EngineProps } from "./types";
 
 const relPath = (f: File) => (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
 
-export default function BatchRenameEngine(_: EngineProps) {
+export default function BatchRenameEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const [r, setR] = React.useState<RenameRule>(DEFAULT_RULE);
   const set = <K extends keyof RenameRule>(k: K, v: RenameRule[K]) => setR((x) => ({ ...x, [k]: v }));

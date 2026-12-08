@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useAsync } from "@/hooks/use-async";
 import { FileDrop } from "@/components/upload/file-drop";
 import { Checkbox, Segmented, Select, Textarea } from "@/components/ui/field";
 import { Alert, Spinner } from "@/components/ui/feedback";
@@ -17,29 +18,19 @@ export function TableInput({ onTables, multiple = false, label = "a CSV or TSV f
   const [text, setText] = React.useState("");
   const [delim, setDelim] = React.useState("");
   const [header, setHeader] = React.useState(true);
-  const [busy, setBusy] = React.useState(false);
-  const [err, setErr] = React.useState("");
   const cb = React.useRef(onTables);
   React.useLayoutEffect(() => { cb.current = onTables; });
 
-  React.useEffect(() => {
-    let live = true;
-    setErr("");
-    (async () => {
-      if (src === "paste") return text.trim() ? [{ name: "pasted.csv", text }] : [];
-      setBusy(true);
-      return Promise.all(files.map(async (f) => ({ name: f.name, text: await readAsText(f) })));
-    })()
-      .then((items) => {
-        if (!live) return;
-        const tables = items.map(({ name, text }) => ({ name, ...parseCsv(text, { delimiter: delim, header }) }));
-        cb.current(tables.filter((t) => t.headers.length));
-        if (items.length && tables.every((t) => !t.headers.length)) setErr("No rows found.");
-      })
-      .catch((e) => live && setErr(String(e?.message ?? e)))
-      .finally(() => live && setBusy(false));
-    return () => { live = false; };
+  const parsed = useAsync(async () => {
+    const items = src === "paste" ? (text.trim() ? [{ name: "pasted.csv", text }] : []) : await Promise.all(files.map(async (f) => ({ name: f.name, text: await readAsText(f) })));
+    const tables = items.map(({ name, text }) => ({ name, ...parseCsv(text, { delimiter: delim, header }) }));
+    return { tables: tables.filter((t) => t.headers.length), empty: items.length > 0 && tables.every((t) => !t.headers.length) };
   }, [src, files, text, delim, header]);
+  const busy = parsed.loading && src === "file";
+  const err = parsed.error ? String((parsed.error as Error)?.message ?? parsed.error) : parsed.value?.empty ? "No rows found." : "";
+  // Hand each parsed result to the parent once.
+  const tables = parsed.value?.tables;
+  React.useEffect(() => { if (tables) cb.current(tables); }, [tables]);
 
   return (
     <div className="space-y-3">

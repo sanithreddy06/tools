@@ -1,7 +1,6 @@
 "use client";
 import * as React from "react";
 import { NumField, num, fmt } from "@/components/tools/calc-bits";
-import type { EngineProps } from "./types";
 
 function Row({ children, result }: { children: React.ReactNode; result: string }) {
   return (
@@ -13,7 +12,7 @@ function Row({ children, result }: { children: React.ReactNode; result: string }
 }
 const W = "w-32";
 
-export default function PercentageEngine(_: EngineProps) {
+export default function PercentageEngine() {
   const [a, setA] = React.useState("18"); const [b, setB] = React.useState("2500");
   const [c, setC] = React.useState("450"); const [d, setD] = React.useState("1800");
   const [e, setE] = React.useState("1200"); const [f, setF] = React.useState("1500");

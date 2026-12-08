@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useDerivedState } from "@/hooks/use-derived-state";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/field";
@@ -16,16 +17,18 @@ export default function TypingEngine({ tool }: EngineProps) {
   const [secs, setSecs] = React.useState<"30" | "60" | "120">("60");
   const [drill, setDrill] = React.useState<string>("Home row");
   const makeTarget = React.useCallback(() => (practice ? (drill === "Common words" ? randomWords(30) : DRILLS[drill].join(" ")) : randomWords(220)), [practice, drill]);
-  const [target, setTarget] = React.useState("");
-  const [typed, setTyped] = React.useState("");
-  const [start, setStart] = React.useState<number | null>(null);
+  // Each round is a fresh object; changing the test length or drill, or pressing Restart, starts a new one.
+  const [nonce, setNonce] = React.useState(0);
+  const round = React.useMemo(() => ({ target: makeTarget(), secs, nonce }), [makeTarget, secs, nonce]);
+  const target = round.target;
+  const [typed, setTyped] = useDerivedState(round, () => "");
+  const [start, setStart] = useDerivedState(round, () => null as number | null);
   const [now, setNow] = React.useState(0);
-  const [done, setDone] = React.useState(false);
+  const [done, setDone] = useDerivedState(round, () => false);
   const [history, setHistory] = useLocalStore<Result[]>("typing-history", []);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const limit = practice ? Infinity : Number(secs) * 1000;
-  const reset = React.useCallback(() => { setTarget(makeTarget()); setTyped(""); setStart(null); setDone(false); setTimeout(() => inputRef.current?.focus(), 0); }, [makeTarget]);
-  React.useEffect(() => { reset(); }, [reset, secs]);
+  const reset = () => { setNonce((x) => x + 1); setTimeout(() => inputRef.current?.focus(), 0); };
   React.useEffect(() => {
     if (start === null || done) return;
     const id = setInterval(() => {
@@ -33,7 +36,7 @@ export default function TypingEngine({ tool }: EngineProps) {
       if (t - start >= limit) setDone(true);
     }, 200);
     return () => clearInterval(id);
-  }, [start, done, limit]);
+  }, [start, done, limit, setDone]);
   const elapsed = start === null ? 0 : Math.min(limit, Math.max(0, now - start));
   const score = scoreTyping(target, typed, elapsed || 1);
   React.useEffect(() => {

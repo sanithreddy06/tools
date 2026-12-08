@@ -7,7 +7,6 @@ import { Alert } from "@/components/ui/feedback";
 import { ResultCard } from "@/components/tools/common";
 import { useObjectUrl } from "@/hooks/use-object-url";
 import { fmtTime } from "@/lib/processors/audio/core";
-import type { EngineProps } from "./types";
 
 export function LevelMeter({ stream }: { stream: MediaStream | null }) {
   const [lvl, setLvl] = React.useState(0);
@@ -30,7 +29,7 @@ export function LevelMeter({ stream }: { stream: MediaStream | null }) {
   );
 }
 
-export default function AudioRecorderEngine(_: EngineProps) {
+export default function AudioRecorderEngine() {
   const [stream, setStream] = React.useState<MediaStream | null>(null);
   const rec = React.useRef<MediaRecorder | null>(null);
   const chunks = React.useRef<Blob[]>([]);

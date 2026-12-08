@@ -42,10 +42,10 @@ export class Md5 {
     let a = this.a, b = this.b, c = this.c, dd = this.d;
     for (let i = 0; i < 64; i++) {
       let f: number, g: number;
-      if (i < 16) (f = (b & c) | (~b & dd)), (g = i);
-      else if (i < 32) (f = (dd & b) | (~dd & c)), (g = (5 * i + 1) % 16);
-      else if (i < 48) (f = b ^ c ^ dd), (g = (3 * i + 5) % 16);
-      else (f = c ^ (b | ~dd)), (g = (7 * i) % 16);
+      if (i < 16) { f = (b & c) | (~b & dd); g = i; }
+      else if (i < 32) { f = (dd & b) | (~dd & c); g = (5 * i + 1) % 16; }
+      else if (i < 48) { f = b ^ c ^ dd; g = (3 * i + 5) % 16; }
+      else { f = c ^ (b | ~dd); g = (7 * i) % 16; }
       const tmp = dd;
       dd = c;
       c = b;

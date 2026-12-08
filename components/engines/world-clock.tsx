@@ -1,20 +1,18 @@
 "use client";
 import * as React from "react";
+import { useNow } from "@/hooks/use-now";
 import { Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { cityName, formatOffset, listTimeZones, localZone, zoneOffsetMinutes } from "@/lib/processors/calc/timezone";
-import type { EngineProps } from "./types";
 
-export default function WorldClockEngine(_: EngineProps) {
+export default function WorldClockEngine() {
   const zones = React.useMemo(() => listTimeZones(), []);
   const [list, setList] = useLocalStore<string[]>("world-clock", ["Asia/Kolkata", "Europe/London", "America/New_York", "Asia/Singapore", "Australia/Sydney"]);
-  const [now, setNow] = React.useState<Date | null>(null);
   const [add, setAdd] = React.useState("");
-  const [here, setHere] = React.useState("UTC");
-  React.useEffect(() => { setHere(localZone()); setNow(new Date()); const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
-  if (!now) return null;
+  const [here] = React.useState(() => localZone());
+  const now = new Date(useNow(1000));
   const hereOff = zoneOffsetMinutes(now, here);
   const doAdd = () => { if (zones.includes(add) && !list.includes(add)) { setList([...list, add]); setAdd(""); } };
   return (

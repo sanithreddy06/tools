@@ -8,9 +8,8 @@ import { SortableFiles } from "@/components/upload/sortable-files";
 import { Button } from "@/components/ui/button";
 import { JobStatus, ResultCard } from "@/components/tools/common";
 import { useJob } from "@/hooks/use-job";
-import type { EngineProps } from "./types";
 
-export default function PdfMergeEngine(_: EngineProps) {
+export default function PdfMergeEngine() {
   const [files, setFiles] = React.useState<File[]>([]);
   const job = useJob<Blob>();
   const run = () => job.run(async ({ progress, signal }) => {
