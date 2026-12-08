@@ -1,10 +1,11 @@
 "use client";
 import * as React from "react";
+import { useDerivedState } from "@/hooks/use-derived-state";
 import { useAsync } from "@/hooks/use-async";
 import { Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Select, Textarea } from "@/components/ui/field";
-import { Alert } from "@/components/ui/feedback";
+import { Alert, Spinner } from "@/components/ui/feedback";
 import { CopyButton, DownloadButton } from "@/components/tools/common";
 
 // Minimal typing for the Web Speech API (not in TypeScript's DOM lib everywhere).
@@ -27,8 +28,11 @@ export default function SpeechRecognitionEngine() {
   const [err, setErr] = React.useState("");
   const rec = React.useRef<SR | null>(null);
   // Chrome can report whether a language model is installed for on-device recognition.
-  const avail = useAsync(Ctor?.available ? () => Ctor.available!({ langs: [lang], processLocally: true }) : null, [Ctor, lang]);
-  const onDevice: "checking" | "yes" | "no" = !Ctor?.available ? "no" : avail.loading ? "checking" : avail.value === "available" ? "yes" : "no";
+  // The check runs only when asked: it starts the browser's speech service, which
+  // shouldn't happen just because someone opened the page.
+  const [wantCheck, setWantCheck] = useDerivedState(lang, () => false);
+  const avail = useAsync(Ctor?.available && wantCheck ? () => Ctor.available!({ langs: [lang], processLocally: true }) : null, [Ctor, lang, wantCheck]);
+  const onDevice: "unknown" | "checking" | "yes" | "no" = !Ctor?.available ? "no" : !wantCheck ? "unknown" : avail.loading ? "checking" : avail.value === "available" ? "yes" : "no";
   React.useEffect(() => () => rec.current?.stop(), []);
   if (!Ctor) return <Alert tone="warning">This browser doesn&apos;t support speech recognition. It works in Chrome, Edge and Safari; Firefox doesn&apos;t offer it to web pages.</Alert>;
   const start = () => {
@@ -52,6 +56,13 @@ export default function SpeechRecognitionEngine() {
   return (
     <div className="space-y-4">
       <Field label="Language"><Select className="max-w-xs" value={lang} onChange={(e) => setLang(e.target.value)} disabled={listening}>{LANGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
+      {onDevice === "unknown" && (
+        <Alert tone="info">
+          <p>Some browsers can recognise speech on your device, so the audio never leaves it. Check whether yours can for this language before you start.</p>
+          <Button className="mt-2" size="sm" variant="outline" onClick={() => setWantCheck(true)}>Check on-device support</Button>
+        </Alert>
+      )}
+      {onDevice === "checking" && <p className="flex items-center gap-2 text-sm text-fg-muted"><Spinner /> Checking…</p>}
       {onDevice === "yes" && <Alert tone="success">Your browser can recognise this language on your device, so audio stays on this computer.</Alert>}
       {onDevice === "no" && (
         <Alert tone="warning">
@@ -60,7 +71,7 @@ export default function SpeechRecognitionEngine() {
         </Alert>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {listening ? <Button variant="primary" onClick={() => rec.current?.stop()}><Square /> Stop</Button> : <Button variant="primary" onClick={start} disabled={!canStart || onDevice === "checking"}><Mic /> Start listening</Button>}
+        {listening ? <Button variant="primary" onClick={() => rec.current?.stop()}><Square /> Stop</Button> : <Button variant="primary" onClick={start} disabled={!canStart}><Mic /> Start listening</Button>}
         {listening && <span className="flex items-center gap-2 text-sm text-danger"><span className="size-2 animate-pulse rounded-full bg-danger" /> Listening…</span>}
       </div>
       {err && <Alert tone="danger">{err}</Alert>}

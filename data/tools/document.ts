@@ -57,5 +57,5 @@ export const documentTools = [
     status: "limited", statusNote: "Voices come from your browser and operating system. Some browsers offer online voices that send text to their vendor; voices marked as local stay on your device. Exporting speech as an audio file is not possible with this browser API." }),
   t({ slug: "speech-to-text", name: "Speech to text", icon: "mic", engine: "speech-recognition", processing: "browser-api", inputs: ["Microphone"],
     description: "Dictate text with your browser's speech recognition.", keywords: ["dictation", "voice typing", "transcribe"],
-    status: "limited", statusNote: "Works only in browsers that implement the Web Speech API (Chrome, Edge, Safari). In Chrome and Edge, audio is usually sent to the browser vendor's speech service, not processed on your device. Firefox does not support it." }),
+    status: "limited", statusNote: "Works only in browsers that implement the Web Speech API (Chrome, Edge, Safari). Unless your browser offers on-device recognition for the language (the tool checks when you ask), audio goes to the browser maker's speech service, so the tool asks for your consent first. This site never receives the audio. Firefox does not support it." }),
 ];
