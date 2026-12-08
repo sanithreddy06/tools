@@ -32,6 +32,6 @@ export const dataTools = [
     description: "Convert a worksheet into a JSON array of row objects.", keywords: ["xlsx to json", "spreadsheet to json"] }),
   t({ slug: "json-to-excel", name: "JSON to Excel", icon: "sheet", engine: "spreadsheet", config: { mode: "from-json" }, inputs: ["JSON"], outputs: ["XLSX"],
     description: "Turn an array of JSON objects into an .xlsx workbook.", keywords: ["json to xlsx", "json spreadsheet"] }),
-  t({ slug: "csv-to-pdf", name: "CSV to PDF", icon: "file-output", engine: "table-pdf", processing: "wasm", outputs: ["PDF"],
+  t({ slug: "csv-to-pdf", name: "CSV to PDF", icon: "file-output", engine: "table-pdf", processing: "browser", outputs: ["PDF"],
     description: "Print CSV data as a paginated PDF table with repeating headers.", keywords: ["csv pdf", "table to pdf", "print csv"] }),
 ];
