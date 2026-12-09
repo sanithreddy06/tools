@@ -33,7 +33,7 @@ export async function richToPdf(blocks: Block[], o: RichOpts = {}): Promise<Blob
     i: await doc.embedFont(SF.HelveticaOblique), bi: await doc.embedFont(SF.HelveticaBoldOblique), m: await doc.embedFont(SF.Courier),
   };
   if (o.title) doc.setTitle(clean(o.title));
-  doc.setCreator("Saisanith Tools");
+  doc.setCreator("Workbench");
   const ink = lib.rgb(0.1, 0.1, 0.1), muted = lib.rgb(0.4, 0.4, 0.4), line = lib.rgb(0.8, 0.8, 0.8), link = lib.rgb(0.05, 0.4, 0.35), codeBg = lib.rgb(0.95, 0.95, 0.95);
   let page = doc.addPage([W, H]), y = H - M;
   const ensure = (h: number) => { if (y - h < M) { page = doc.addPage([W, H]); y = H - M; } };

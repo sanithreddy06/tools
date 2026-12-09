@@ -13,7 +13,7 @@ export function LocalBackup<T>({ data, onImport, name, validate }: { data: T; on
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
       <span>Saved only in this browser.</span>
-      <Button size="sm" variant="ghost" onClick={() => downloadText(JSON.stringify({ app: "saisanith-tools", kind: name, version: 1, data }, null, 2), `${name}-backup.json`, "application/json")}><Download /> Back up</Button>
+      <Button size="sm" variant="ghost" onClick={() => downloadText(JSON.stringify({ app: "workbench", kind: name, version: 1, data }, null, 2), `${name}-backup.json`, "application/json")}><Download /> Back up</Button>
       <Button size="sm" variant="ghost" onClick={() => ref.current?.click()}><Upload /> Restore</Button>
       <input ref={ref} type="file" accept=".json,application/json" hidden onChange={async (e) => {
         const f = e.target.files?.[0]; e.target.value = "";

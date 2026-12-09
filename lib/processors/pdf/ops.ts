@@ -14,7 +14,7 @@ export async function mergePdfs(files: { file: Blob; password?: string }[], onPr
     const pages = await out.copyPages(src, src.getPageIndices());
     pages.forEach((p) => out.addPage(p));
   }
-  out.setProducer("Saisanith Tools");
+  out.setProducer("Workbench");
   return savePdf(out);
 }
 

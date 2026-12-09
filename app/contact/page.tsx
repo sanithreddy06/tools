@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProsePage } from "@/components/layout/prose-page";
 
-export const metadata: Metadata = { title: "Contact", description: "Report a bug or suggest a tool for Saisanith Tools.", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = { title: "Contact", description: "Report a bug or suggest a tool for Workbench.", alternates: { canonical: "/contact" } };
 
 export default function ContactPage() {
   return (

@@ -18,7 +18,7 @@ await shot(img(180, 0, "#1c1b19"), 180, 180, "apple-touch-icon.png");
 await shot(img(512, 80, "#1c1b19"), 512, 512, "icon-maskable-512.png");
 await shot(`<div style="width:1200px;height:630px;background:#faf9f7;font-family:system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 96px;box-sizing:border-box">
   <div style="width:96px;height:96px">${svg.replace("<svg ", '<svg width="100%" height="100%" ')}</div>
-  <div style="font-size:72px;font-weight:700;color:#1c1b19;margin-top:40px;letter-spacing:-1px">Saisanith Tools</div>
+  <div style="font-size:72px;font-weight:700;color:#1c1b19;margin-top:40px;letter-spacing:-1px">Workbench</div>
   <div style="font-size:34px;color:#5f5c57;margin-top:16px">Free, private tools for PDFs, images, audio, data and more.</div>
   <div style="font-size:28px;color:#2b8a76;margin-top:28px">Runs in your browser · No uploads · No sign-up</div></div>`, 1200, 630, "og.png");
 await browser.close();

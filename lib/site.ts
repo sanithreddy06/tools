@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "Saisanith Tools",
+  name: "Workbench",
   url: "https://tools.saisanith.in",
   tagline: "Everything you need. Nothing you don't.",
   description:

@@ -14,8 +14,8 @@ export interface ImagesToPdfOpts {
 export async function imagesToPdf(files: File[], o: ImagesToPdfOpts, onProgress?: (i: number) => void, signal?: AbortSignal): Promise<Blob> {
   const { PDFDocument } = await pdfLib();
   const doc = await PDFDocument.create();
-  doc.setProducer("Saisanith Tools");
-  doc.setCreator("Saisanith Tools (in-browser)");
+  doc.setProducer("Workbench");
+  doc.setCreator("Workbench (in-browser)");
   for (let i = 0; i < files.length; i++) {
     if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
     onProgress?.(i);

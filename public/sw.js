@@ -1,11 +1,11 @@
 /*
- * Saisanith Tools service worker.
+ * Workbench service worker.
  * Caches ONLY the site's own static assets (scripts, styles, fonts, wasm,
  * icons) and pages for offline use. It never sees user files: those are read
  * directly by the page and are never requested over the network.
  * Requests to other origins, non-GET requests and blob:/data: URLs are ignored.
  */
-const VERSION = "v1";
+const VERSION = "v2"; // v2: renamed to Workbench (refreshes cached icons/images)
 const STATIC = `static-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 

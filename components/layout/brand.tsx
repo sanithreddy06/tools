@@ -14,10 +14,10 @@ export function BrandMark({ className = "size-6" }: { className?: string }) {
 
 export function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2 rounded-md font-semibold tracking-tight text-fg" aria-label="Saisanith Tools home">
+    <Link href="/" className="flex items-center gap-2 rounded-md font-semibold tracking-tight text-fg" aria-label="Workbench home">
       <BrandMark />
       <span className="text-[15px]">
-        Saisanith<span className="font-normal text-fg-muted"> Tools</span>
+        Workbench
       </span>
     </Link>
   );

@@ -50,8 +50,8 @@ async function setup(o: PageOpts) {
   if (o.landscape) [w, h] = [h, w];
   const m = (o.marginMm ?? 18) * PT_PER_MM;
   if (o.title) doc.setTitle(clean(o.title));
-  doc.setProducer("Saisanith Tools (in-browser)");
-  doc.setCreator("Saisanith Tools");
+  doc.setProducer("Workbench (in-browser)");
+  doc.setCreator("Workbench");
   return { lib, doc, w, h, m };
 }
 

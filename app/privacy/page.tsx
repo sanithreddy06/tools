@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ProsePage } from "@/components/layout/prose-page";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Privacy", description: "Saisanith Tools processes files in your browser. Nothing is uploaded, and there are no cookies, ads or accounts. Anonymous page-view counts only.", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = { title: "Privacy", description: "Workbench processes files in your browser. Nothing is uploaded, and there are no cookies, ads or accounts. Anonymous page-view counts only.", alternates: { canonical: "/privacy" } };
 
 export default function PrivacyPage() {
   return (

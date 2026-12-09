@@ -4,12 +4,12 @@ import { ProsePage } from "@/components/layout/prose-page";
 import { TOOLS, CATEGORIES } from "@/data/registry";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "About", description: "Why Saisanith Tools exists and how it works: free, open-source utilities that run in your browser.", alternates: { canonical: "/about" } };
+export const metadata: Metadata = { title: "About", description: "Why Workbench exists and how it works: free, open-source utilities that run in your browser.", alternates: { canonical: "/about" } };
 
 export default function AboutPage() {
   return (
     <ProsePage title="About" description={SITE.tagline}>
-      <p>Saisanith Tools is a collection of {TOOLS.length} everyday utilities across {CATEGORIES.length} categories: PDF, images, audio, development, documents, data and more. Every tool is free, with no accounts, no adverts and no usage limits.</p>
+      <p>Workbench is a collection of {TOOLS.length} everyday utilities across {CATEGORIES.length} categories: PDF, images, audio, development, documents, data and more. Every tool is free, with no accounts, no adverts and no usage limits.</p>
       <h2>How it works</h2>
       <p>The tools are web pages that do their work with your browser&apos;s own capabilities (JavaScript, WebAssembly, Canvas, Web Audio and Web Crypto). When you choose a file, it is read and processed on your device. There is no upload server and no database. The only statistics are cookieless page-view counts.</p>
       <p>A few tools depend on features that only some browsers have, such as HEIC decoding or on-device speech recognition. Each tool says so plainly, and the <Link href="/status">tool status page</Link> lists every limitation.</p>

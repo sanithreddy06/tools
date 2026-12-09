@@ -6,7 +6,7 @@ import { ToolIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Categories",
-  description: "Browse Saisanith Tools by studio: PDF, Image, Audio, Developer, QR & Barcode, Document, Everyday, Colour, Archive, Data, Privacy & Files and Productivity.",
+  description: "Browse Workbench by studio: PDF, Image, Audio, Developer, QR & Barcode, Document, Everyday, Colour, Archive, Data, Privacy & Files and Productivity.",
   alternates: { canonical: "/categories" },
 };
 

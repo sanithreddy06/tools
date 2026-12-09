@@ -1,6 +1,6 @@
 # Dependency and licence inventory
 
-Saisanith Tools is MIT-licensed. Every runtime dependency below is free and open
+Workbench is MIT-licensed. Every runtime dependency below is free and open
 source, and all of them run in the visitor's browser. Nothing is loaded from a
 third-party CDN: workers, WebAssembly and fonts are served from this site.
 

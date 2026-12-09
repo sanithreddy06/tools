@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Saisanith Tools design tokens.
+ * Workbench design tokens.
  * Warm neutrals + a single restrained "ink green" accent.
  * Every colour used by components comes from these variables so light and
  * dark themes stay in lock-step.

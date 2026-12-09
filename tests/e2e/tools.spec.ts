@@ -23,8 +23,8 @@ test.describe("real files through real tools", () => {
 
   test("hash generator matches Node's SHA-256", async ({ page }) => {
     await openTool(page, "hash-generator");
-    await page.getByRole("textbox", { name: "Text" }).fill("Saisanith Tools");
-    const expected = createHash("sha256").update("Saisanith Tools").digest("hex");
+    await page.getByRole("textbox", { name: "Text" }).fill("Workbench");
+    const expected = createHash("sha256").update("Workbench").digest("hex");
     await expect(page.getByText(expected)).toBeVisible();
   });
 

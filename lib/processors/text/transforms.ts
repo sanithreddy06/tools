@@ -44,11 +44,11 @@ const spacesOpt: Opt = { key: "indent", label: "Indent", type: "select", default
 const delimOpt: Opt = { key: "delimiter", label: "Delimiter", type: "select", default: "", options: [{ value: "", label: "Auto-detect" }, { value: ",", label: "Comma" }, { value: ";", label: "Semicolon" }, { value: "\t", label: "Tab" }, { value: "|", label: "Pipe" }] };
 const outDelimOpt: Opt = { key: "delimiter", label: "Delimiter", type: "select", default: ",", options: [{ value: ",", label: "Comma" }, { value: ";", label: "Semicolon" }, { value: "\t", label: "Tab" }, { value: "|", label: "Pipe" }] };
 
-const JSON_SAMPLE = `{"name":"Saisanith Tools","version":1,"private":true,"tags":["pdf","image","audio"],"owner":{"city":"Hyderabad","country":"IN"}}`;
+const JSON_SAMPLE = `{"name":"Workbench","version":1,"private":true,"tags":["pdf","image","audio"],"owner":{"city":"Hyderabad","country":"IN"}}`;
 const JSON_ARRAY_SAMPLE = `[{"id":1,"name":"Asha","city":"Pune","skills":["sql","python"]},{"id":2,"name":"Ravi","city":"Chennai","skills":["design"]},{"id":3,"name":"Meera","city":"Kochi","manager":{"id":1}}]`;
 const CSV_SAMPLE = `id,name,city,joined\n1,Asha,Pune,2023-04-01\n2,Ravi,Chennai,2024-01-15\n3,Meera,Kochi,2022-11-30`;
 const XML_SAMPLE = `<?xml version="1.0"?><catalog><book id="b1"><title>Malgudi Days</title><author>R. K. Narayan</author><year>1943</year></book><book id="b2"><title>The Guide</title><author>R. K. Narayan</author><year>1958</year></book></catalog>`;
-const YAML_SAMPLE = `name: Saisanith Tools\nversion: 1\nfeatures:\n  - pdf\n  - image\nowner:\n  city: Hyderabad\n  country: IN\n`;
+const YAML_SAMPLE = `name: Workbench\nversion: 1\nfeatures:\n  - pdf\n  - image\nowner:\n  city: Hyderabad\n  country: IN\n`;
 const HTML_SAMPLE = `<!doctype html><html><head><title>Demo</title></head><body><!-- nav --><main><h1>Hello</h1><p>This is <strong>formatted</strong>   text with   extra spaces.</p><ul><li>One</li><li>Two</li></ul></main></body></html>`;
 const CSS_SAMPLE = `.card{display:flex;padding:16px 24px;border:1px solid #ddd}.card:hover{border-color:#aaa}\n@media (max-width:600px){.card{padding:12px}}`;
 const JS_SAMPLE = `const greet=(name)=>{ if(!name){return 'Hello, stranger'} return \`Hello, \${name}!\` }\nfunction sum(a,b){return a+b}\nconsole.log(greet('Sanith'), sum(2,3))`;
@@ -136,7 +136,7 @@ export const TRANSFORMS: Record<string, Transform> = {
     },
   },
   "base64-encode": {
-    inputLabel: "Text", outputLabel: "Base64", outputExt: "txt", sample: "Saisanith Tools — free & private ✓",
+    inputLabel: "Text", outputLabel: "Base64", outputExt: "txt", sample: "Workbench — free & private ✓",
     options: [{ key: "urlsafe", label: "URL-safe alphabet (no padding)", type: "checkbox", default: false }, { key: "wrap", label: "Wrap at 76 characters (MIME)", type: "checkbox", default: false }],
     run: (i, o) => ({ output: E.base64Encode(i, !!o.urlsafe, o.wrap ? 76 : 0) }),
   },

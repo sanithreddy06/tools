@@ -10,7 +10,7 @@ no bug bounty: this is a free, volunteer-run project.
 
 ## Design
 
-Saisanith Tools is a static site. There is no backend, database, account system
+Workbench is a static site. There is no backend, database, account system
 or API route. Every tool runs in the visitor's browser. The only statistics are
 cookieless page-view counts from Vercel Web Analytics, sent to this site's own
 origin with query strings removed and no custom events.

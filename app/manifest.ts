@@ -5,7 +5,7 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: SITE.name, short_name: "Tools", description: SITE.description,
+    name: SITE.name, short_name: "Workbench", description: SITE.description,
     start_url: "/", scope: "/", display: "standalone", background_color: "#faf9f7", theme_color: "#141311",
     categories: ["utilities", "productivity"],
     icons: [

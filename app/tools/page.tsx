@@ -6,7 +6,7 @@ import { AllToolsBrowser } from "@/components/tools/all-tools";
 
 export const metadata: Metadata = {
   title: "All tools",
-  description: "Every Saisanith tool in one place: PDF, image, audio, developer, document, data, colour, archive, privacy and productivity utilities.",
+  description: "Every Workbench tool in one place: PDF, image, audio, developer, document, data, colour, archive, privacy and productivity utilities.",
   alternates: { canonical: "/tools" },
 };
 

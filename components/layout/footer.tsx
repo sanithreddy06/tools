@@ -10,7 +10,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_2fr]">
         <div className="space-y-3">
           <div className="flex items-center gap-2 font-semibold">
-            <BrandMark className="size-5" /> Saisanith Tools
+            <BrandMark className="size-5" /> Workbench
           </div>
           <p className="max-w-xs text-sm text-fg-muted">{SITE.tagline} Free utilities that run in your browser. No accounts, no ads, no uploads.</p>
           <p className="flex items-center gap-1.5 text-xs text-fg-muted">
@@ -51,7 +51,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-2 px-4 py-4 text-xs text-fg-subtle sm:px-6">
-          <span>© {new Date().getFullYear()} Saisanith Tools · Open source under the MIT licence</span>
+          <span>© {new Date().getFullYear()} Workbench · Open source under the MIT licence</span>
           <span>No cookies. No uploads. Anonymous page counts only.</span>
         </div>
       </div>

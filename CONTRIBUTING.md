@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Saisanith Tools is free, has no accounts and no backend, and
+Thanks for helping. Workbench is free, has no accounts and no backend, and
 processes files only in the browser. Contributions must keep it that way.
 
 ## Ground rules

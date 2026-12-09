@@ -6,8 +6,8 @@ import { Checkbox, Segmented } from "@/components/ui/field";
 import { Stat } from "@/components/ui/panel";
 import { cn } from "@/lib/utils/cn";
 
-const A = `Saisanith Tools runs in your browser.\nFiles are processed locally.\nThere are no accounts.\nIt is free.`;
-const B = `Saisanith Tools runs entirely in your browser.\nFiles are processed locally.\nIt is free and open source.\nThere are no ads.`;
+const A = `Workbench runs in your browser.\nFiles are processed locally.\nThere are no accounts.\nIt is free.`;
+const B = `Workbench runs entirely in your browser.\nFiles are processed locally.\nIt is free and open source.\nThere are no ads.`;
 
 export default function TextDiffEngine() {
   const [a, setA] = React.useState("");

@@ -1,8 +1,8 @@
 {
-  "name": "saisanith-tools",
+  "name": "workbench",
   "version": "1.0.0",
   "private": true,
-  "description": "Saisanith Tools — free, private, browser-first utilities.",
+  "description": "Workbench — free, private, browser-first utilities.",
   "license": "MIT",
   "engines": {
     "node": ">=20.9"
