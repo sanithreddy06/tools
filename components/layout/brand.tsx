@@ -1,13 +1,16 @@
 import Link from "next/link";
 
-/** Monogram: a square with an S-shaped cut, drawn as two offset bars. */
+/** Workbench mark: a document resting on a workbench. Your file stays on your own bench (nothing is uploaded). */
 export function BrandMark({ className = "size-6" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <rect x="1" y="1" width="22" height="22" rx="5" fill="var(--fg)" />
-      <path d="M7 8.5h10M7 12h10M7 15.5h10" stroke="var(--bg)" strokeWidth="1.6" strokeLinecap="round" opacity=".25" />
-      <path d="M16.5 7.5H9.25a1.75 1.75 0 0 0 0 3.5h5.5a1.75 1.75 0 0 1 0 3.5H7.5" fill="none" stroke="var(--bg)" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="17" cy="16.5" r="1.3" fill="var(--accent)" />
+      <path d="M9.8 4.6h3.5l2.7 2.7v4.8a.8.8 0 0 1-.8.8H9.8a.8.8 0 0 1-.8-.8V5.4a.8.8 0 0 1 .8-.8z" fill="var(--accent)" />
+      <path d="M13.3 4.6v2.3a.4.4 0 0 0 .4.4H16" fill="none" stroke="var(--fg)" strokeWidth=".9" strokeLinejoin="round" opacity=".45" />
+      <rect x="4.5" y="12.9" width="15" height="2.5" rx="1.25" fill="var(--bg)" />
+      <rect x="6.3" y="14.6" width="2.2" height="4.9" rx=".9" fill="var(--bg)" />
+      <rect x="15.5" y="14.6" width="2.2" height="4.9" rx=".9" fill="var(--bg)" />
+      <path d="M8.5 17.6h7" stroke="var(--bg)" strokeWidth="1.2" strokeLinecap="round" opacity=".35" />
     </svg>
   );
 }
