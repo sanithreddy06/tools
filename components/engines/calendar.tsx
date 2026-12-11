@@ -53,9 +53,9 @@ export default function CalendarEngine() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <Segmented label="View" value={view} onChange={setView} options={[{ value: "month", label: "Month" }, { value: "year", label: "Year" }]} />
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <Button size="icon" variant="outline" aria-label="Previous" onClick={() => move(-1)}><ChevronLeft /></Button>
-          <span className="min-w-36 text-center font-semibold">{view === "year" ? cur.y : `${MONTHS[cur.m - 1]} ${cur.y}`}</span>
+          <span className="min-w-32 text-center font-semibold">{view === "year" ? cur.y : `${MONTHS[cur.m - 1]} ${cur.y}`}</span>
           <Button size="icon" variant="outline" aria-label="Next" onClick={() => move(1)}><ChevronRight /></Button>
           {today && <Button size="sm" variant="ghost" onClick={() => setCur({ y: today.y, m: today.m })}>Today</Button>}
         </div>

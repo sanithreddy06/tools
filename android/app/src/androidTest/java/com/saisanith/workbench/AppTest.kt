@@ -193,8 +193,10 @@ class AppTest {
         open("/tools/word-counter/")
         js("window.__marker = 42")
         val (w, h) = device.displayWidth to device.displayHeight
+        // 280dp is the narrowest real Android screen (the cover screen of early foldables).
+        val narrow = minOf(minOf(w, h), (280 * context.resources.displayMetrics.density).toInt())
         // Narrow, then wide: like folding and unfolding, or resizing a window.
-        for ((nw, nh) in listOf(minOf(w, h) * 6 / 10 to maxOf(w, h), maxOf(w, h) to minOf(w, h))) {
+        for ((nw, nh) in listOf(narrow to maxOf(w, h), maxOf(w, h) to minOf(w, h))) {
             device.executeShellCommand("wm size ${nw}x$nh")
             Thread.sleep(2500)
             assertEquals("page was not reloaded", "42", js("window.__marker"))

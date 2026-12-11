@@ -31,7 +31,7 @@ export default function StopwatchEngine() {
   const best = splits.length > 1 ? Math.min(...splits) : -1, worst = splits.length > 1 ? Math.max(...splits) : -1;
   return (
     <div className="mx-auto max-w-xl space-y-5 text-center">
-      <div className="font-mono text-6xl font-semibold tabular-nums tracking-tight sm:text-7xl" role="timer" aria-live="off">{clock(elapsed)}</div>
+      <div className="font-mono text-5xl min-[360px]:text-6xl font-semibold tabular-nums tracking-tight sm:text-7xl" role="timer" aria-live="off">{clock(elapsed)}</div>
       <div className="flex flex-wrap justify-center gap-2">
         <Button size="lg" variant="primary" onClick={toggle} className="w-32">{start === null ? <><Play /> {acc ? "Resume" : "Start"}</> : <><Pause /> Pause</>}</Button>
         <Button size="lg" variant="outline" onClick={lap} disabled={start === null}><Flag /> Lap</Button>

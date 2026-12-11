@@ -76,7 +76,7 @@ export default function SpeechRecognitionEngine() {
       </div>
       {err && <Alert tone="danger">{err}</Alert>}
       <Textarea rows={10} value={text + (interim ? (text ? " " : "") + interim : "")} onChange={(e) => setText(e.target.value)} placeholder="Your words appear here. You can edit the text." aria-label="Transcript" />
-      <div className="flex gap-2"><CopyButton text={text} /><DownloadButton text={text} filename="transcript.txt" variant="outline" /><Button variant="ghost" onClick={() => setText("")}>Clear</Button></div>
+      <div className="flex flex-wrap gap-2"><CopyButton text={text} /><DownloadButton text={text} filename="transcript.txt" variant="outline" /><Button variant="ghost" onClick={() => setText("")}>Clear</Button></div>
       <p className="text-xs text-fg-muted">Say “period”, “comma” or “new line” if your browser supports spoken punctuation; support varies by browser and language.</p>
     </div>
   );

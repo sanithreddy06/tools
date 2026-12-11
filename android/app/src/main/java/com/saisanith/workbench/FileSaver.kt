@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.MediaStore
 import android.util.Base64
 import android.webkit.MimeTypeMap
+import androidx.annotation.RequiresApi
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
@@ -50,8 +51,8 @@ class FileSaver(private val context: Context) {
     }
 
     /** Android 10+: copies the file into Downloads/Workbench. Returns its content URI. */
+    @RequiresApi(Build.VERSION_CODES.Q)
     fun publishToDownloads(p: Pending): Uri {
-        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, p.name)

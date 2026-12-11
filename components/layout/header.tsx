@@ -41,7 +41,7 @@ export function SiteHeader() {
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/75">
-        <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-2 px-3 min-[360px]:gap-4 min-[360px]:px-4 sm:px-6">
           <Brand />
           <nav aria-label="Main" className="ml-4 hidden items-center gap-0.5 lg:flex">
             {NAV.map((n) => (
@@ -58,7 +58,7 @@ export function SiteHeader() {
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1 min-[360px]:gap-1.5">
             <SearchTrigger className="hidden w-56 md:flex" />
             <Button variant="ghost" size="icon" className="md:hidden" onClick={openSearch} aria-label="Search tools">
               <Search />
