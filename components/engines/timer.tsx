@@ -48,7 +48,7 @@ export default function TimerEngine() {
           <div className="flex flex-wrap justify-center gap-1.5">{PRESETS.map(([v, l]) => <Button key={v} size="sm" variant="outline" onClick={() => { setH(String(Math.floor(v / 60))); setM(String(v % 60)); setS("0"); }}>{l}</Button>)}</div>
         </>
       )}
-      <div className="flex justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         {end === null ? <Button size="lg" variant="primary" onClick={start} disabled={!total && !left}><Play /> {left ? "Resume" : "Start"}</Button> : <Button size="lg" variant="primary" onClick={pause}><Pause /> Pause</Button>}
         <Button size="lg" variant="ghost" onClick={reset}><RotateCcw /> Reset</Button>
       </div>

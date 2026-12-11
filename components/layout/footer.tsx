@@ -3,6 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import { BrandMark } from "./brand";
 import { CATEGORIES } from "@/data/categories";
 import { SITE } from "@/lib/site";
+import { IS_ANDROID_APP } from "@/lib/native/bridge";
 
 export function SiteFooter() {
   return (
@@ -52,7 +53,7 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-2 px-4 py-4 text-xs text-fg-subtle sm:px-6">
           <span>© {new Date().getFullYear()} Workbench · Open source under the MIT licence</span>
-          <span>No cookies. No uploads. Anonymous page counts only.</span>
+          <span>{IS_ANDROID_APP ? "No uploads. No tracking. Works offline." : "No cookies. No uploads. Anonymous page counts only."}</span>
         </div>
       </div>
     </footer>

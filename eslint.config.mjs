@@ -5,5 +5,5 @@ import { defineConfig, globalIgnores } from "eslint/config";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "public/vendor/**", "next-env.d.ts", "playwright-report/**", "test-results/**", "coverage/**"]),
+  globalIgnores([".next/**", "out/**", "public/vendor/**", "next-env.d.ts", "playwright-report/**", "test-results/**", "coverage/**", "android/app/src/main/assets/site/**", "android/**/build/**"]),
 ]);

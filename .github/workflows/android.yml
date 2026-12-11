@@ -1,0 +1,158 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Bundle the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Static export for the app
+        run: node --no-warnings scripts/build-android-web.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: android/app/src/main/assets/site
+          retention-days: 3
+
+  build:
+    name: Build APK and AAB
+    needs: site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: android/app/src/main/assets/site
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Upload key (only when the repository has the signing secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WORKBENCH_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "WORKBENCH_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "Signing with the Play upload key."
+          else
+            echo "::warning::No upload key secrets: the release APK/AAB are signed with a debug key (fine for testing, not accepted by Play)."
+          fi
+      - name: Lint, unit tests, release APK and AAB
+        working-directory: android
+        env:
+          WORKBENCH_KEYSTORE_PASSWORD: ${{ secrets.WORKBENCH_KEYSTORE_PASSWORD }}
+          WORKBENCH_KEY_ALIAS: ${{ secrets.WORKBENCH_KEY_ALIAS }}
+          WORKBENCH_KEY_PASSWORD: ${{ secrets.WORKBENCH_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon lintRelease testReleaseUnitTest assembleRelease bundleRelease -PversionCode=${{ github.run_number }}
+      - name: Collect outputs
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/workbench.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/workbench.aab
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report
+          path: android/app/build/reports/lint-results-release.html
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workbench-android
+          path: dist
+
+  emulator:
+    name: Test on ${{ matrix.name }}
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone
+            profile: pixel_7
+          - name: tablet
+            profile: pixel_tablet
+          - name: foldable
+            profile: pixel_fold
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: android/app/src/main/assets/site
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build app and tests
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease
+      - name: Run tests on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: ./android/ci/emulator-tests.sh ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-${{ matrix.name }}
+          path: emulator-results
+
+  publish:
+    name: Publish the latest build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, emulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: workbench-android
+          path: dist
+      - name: Update the "android-latest" pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release delete android-latest --repo "$REPO" --yes --cleanup-tag || true
+          gh release create android-latest dist/workbench.apk dist/workbench.aab --repo "$REPO" \
+            --target "$GITHUB_SHA" --prerelease --title "Workbench for Android (latest build)" \
+            --notes "Built from ${GITHUB_SHA::7} (build ${{ github.run_number }}). Install workbench.apk on a device to try it; upload workbench.aab to Google Play. See android/README.md."

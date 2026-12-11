@@ -32,7 +32,7 @@ export default function StopwatchEngine() {
   return (
     <div className="mx-auto max-w-xl space-y-5 text-center">
       <div className="font-mono text-6xl font-semibold tabular-nums tracking-tight sm:text-7xl" role="timer" aria-live="off">{clock(elapsed)}</div>
-      <div className="flex justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         <Button size="lg" variant="primary" onClick={toggle} className="w-32">{start === null ? <><Play /> {acc ? "Resume" : "Start"}</> : <><Pause /> Pause</>}</Button>
         <Button size="lg" variant="outline" onClick={lap} disabled={start === null}><Flag /> Lap</Button>
         <Button size="lg" variant="ghost" onClick={reset} disabled={!acc && start === null}><RotateCcw /> Reset</Button>

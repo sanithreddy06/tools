@@ -80,7 +80,7 @@ export default function PomodoroEngine({ tool }: EngineProps) {
         <svg viewBox="0 0 200 200" className="absolute inset-0 -rotate-90" aria-hidden><circle cx="100" cy="100" r={R} fill="none" stroke="var(--surface-3)" strokeWidth="8" /><circle cx="100" cy="100" r={R} fill="none" stroke={phase === "work" ? "var(--accent)" : "var(--series-1)"} strokeWidth="8" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} className="transition-[stroke-dashoffset] duration-300" /></svg>
         <div className="text-center"><p className="font-mono text-5xl font-semibold tabular-nums" role="timer" aria-live="off">{mmss(left)}</p><p className="mt-1 text-sm text-fg-muted">{focusOnly ? (intention || "Focus") : LABEL[phase]}{!focusOnly && ` · ${(count % prefs.every) + (phase === "work" ? 1 : 0)}/${prefs.every}`}</p></div>
       </div>
-      <div className="flex justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         {running ? <Button variant="primary" size="lg" onClick={pause}><Pause /> Pause</Button> : <Button variant="primary" size="lg" onClick={start}><Play /> {remaining < total ? "Resume" : "Start"}</Button>}
         <Button variant="outline" size="lg" onClick={() => reset()} aria-label="Reset"><RotateCcw /></Button>
         {!focusOnly && <Button variant="outline" size="lg" onClick={finish} aria-label="Skip to next phase"><SkipForward /></Button>}
