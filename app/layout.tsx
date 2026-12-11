@@ -6,6 +6,8 @@ import { SiteFooter } from "@/components/layout/footer";
 import { THEME_SCRIPT } from "@/components/layout/theme-toggle";
 import { ServiceWorker } from "@/components/layout/service-worker";
 import { SiteAnalytics } from "@/components/layout/analytics";
+import { AppShellBridge } from "@/components/layout/app-shell";
+import { IS_ANDROID_APP } from "@/lib/native/bridge";
 import { SITE } from "@/lib/site";
 
 const sans = localFont({
@@ -53,8 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main id="main" className="min-h-[60vh]">{children}</main>
         <SiteFooter />
-        <ServiceWorker />
-        <SiteAnalytics />
+        {IS_ANDROID_APP ? <AppShellBridge /> : <><ServiceWorker /><SiteAnalytics /></>}
       </body>
     </html>
   );

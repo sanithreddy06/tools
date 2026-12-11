@@ -23,8 +23,8 @@ export default function ColourPickerEngine() {
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-4 rounded-lg border border-border bg-surface p-4">
         <div className="h-40 rounded-lg border border-border" style={{ background: c ? rgbToHex(c) : "transparent" }} />
-        <div className="flex items-end gap-2">
-          <ColourInput label="Colour" value={v} onChange={setV} className="flex-1" />
+        <div className="flex flex-wrap items-end gap-2">
+          <ColourInput label="Colour" value={v} onChange={setV} className="min-w-48 flex-1" />
           {hasDropper && <Button variant="outline" className="h-10" onClick={pickScreen}><Pipette /> Pick from screen</Button>}
         </div>
         <Slider label="Hue" value={Math.round(hsl.h)} min={0} max={360} onChange={(h) => setHsl({ h })} format={(x) => `${x}°`} />

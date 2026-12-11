@@ -21,6 +21,14 @@ export default function PrivacyPage() {
         <li><b>Online voices for text to speech.</b> Voices marked &ldquo;online&rdquo; are provided by your browser maker and receive the text being spoken. On-device voices are the default.</li>
         <li><b>Tools that fetch a URL you enter</b> (the API request tester) make the request directly from your browser to the address you typed.</li>
       </ul>
+      <h2>The Android app</h2>
+      <p>The Workbench app for Android contains this whole site, so every tool runs on your phone or tablet without loading anything from the internet. The app has no analytics or page-view counting at all, and it collects no data.</p>
+      <ul>
+        <li><b>Saving files.</b> Results you save go to your device&apos;s Downloads folder. The app needs no storage permission for this on Android 10 and later.</li>
+        <li><b>Microphone.</b> Asked for only when you start a tool that records or listens (audio recorder, microphone test, speech to text). You can refuse, and the other tools keep working.</li>
+        <li><b>Speech.</b> Speech to text and text to speech use Android&apos;s own speech services. The speech-to-text tool says whether recognition runs on your device or uses your phone&apos;s online speech service (usually Google) and asks before using an online one.</li>
+        <li><b>Internet.</b> Used only by tools that fetch an address you enter, such as the API request tester, and when you open an outside link, which opens in your browser.</li>
+      </ul>
       <h2>Hosting</h2>
       <p>The site is served as static files by its hosting provider, which may keep standard server logs (such as IP address and requested page) for security and reliability. Those logs never contain your files.</p>
       <h2>Contact</h2>

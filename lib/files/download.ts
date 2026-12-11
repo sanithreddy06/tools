@@ -1,7 +1,16 @@
 import { sanitizeFilename } from "./format";
+import { nativePort, postNative, saveFileNative } from "@/lib/native/bridge";
 
-/** Triggers a browser download for a Blob and releases the object URL afterwards. */
+/**
+ * Triggers a browser download for a Blob and releases the object URL afterwards.
+ * In the Android app the file is handed to the app, which saves it to Downloads.
+ */
 export function downloadBlob(blob: Blob, filename: string): void {
+  if (nativePort()) {
+    const name = sanitizeFilename(filename);
+    saveFileNative(blob, name).catch((e: unknown) => postNative({ t: "toast", text: `Couldn't save ${name}: ${e instanceof Error ? e.message : String(e)}` }));
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

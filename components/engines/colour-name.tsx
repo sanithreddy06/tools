@@ -19,10 +19,10 @@ export default function ColourNameEngine() {
           <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
             {list.map((n) => (
               <li key={n.name} className="flex items-center gap-3 px-3 py-2">
-                <span className="size-7 rounded border border-border" style={{ background: n.hex }} />
-                <span className="flex-1 font-medium">{n.name}</span>
+                <span className="size-7 shrink-0 rounded border border-border" style={{ background: n.hex }} />
+                <span className="min-w-0 flex-1 font-medium">{n.name}</span>
                 <code className="font-mono text-xs text-fg-muted">{n.hex}</code>
-                <span className="w-20 text-right text-xs text-fg-muted">ΔE {(n.distance * 100).toFixed(1)}</span>
+                <span className="w-16 shrink-0 text-right text-xs text-fg-muted max-[359px]:hidden">ΔE {(n.distance * 100).toFixed(1)}</span>
                 <CopyButton text={n.name} size="icon-sm" variant="ghost" />
               </li>
             ))}

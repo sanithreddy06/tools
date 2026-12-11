@@ -103,6 +103,9 @@
 
 @layer base {
   * { border-color: var(--border); }
+  /* Grid items may shrink below their content's width, so a long line of code or a
+     row of buttons can't push a grid wider than a narrow phone or folded screen. */
+  .grid > * { min-width: 0; }
   html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
   body {
     background: var(--bg);

@@ -65,7 +65,7 @@ export default function AudioRecorderEngine() {
       <div className="space-y-3 rounded-lg border border-border bg-surface p-5 text-center">
         <div className="font-mono text-5xl font-semibold tabular-nums">{fmtTime(elapsed / 1000, false)}</div>
         {stream && <LevelMeter stream={stream} />}
-        <div className="flex justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {state === "idle" && <Button size="lg" variant="primary" onClick={start}><Mic /> Record</Button>}
           {state === "recording" && <><Button size="lg" variant="outline" onClick={() => { rec.current?.pause(); setState("paused"); }}><Pause /> Pause</Button><Button size="lg" variant="danger" onClick={stop}><Square /> Stop</Button></>}
           {state === "paused" && <><Button size="lg" variant="outline" onClick={() => { rec.current?.resume(); setState("recording"); setT0(Date.now() - elapsed); }}><Play /> Resume</Button><Button size="lg" variant="danger" onClick={stop}><Square /> Stop</Button></>}

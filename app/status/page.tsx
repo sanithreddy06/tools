@@ -22,7 +22,7 @@ export default function StatusPage() {
       <ul className="mb-10 divide-y divide-border rounded-lg border border-border bg-surface">
         {notable.map((t) => (
           <li key={t.id} className="flex flex-col gap-1 p-3 sm:flex-row sm:items-start sm:gap-4">
-            <div className="flex w-64 shrink-0 items-center gap-2"><Badge tone={TONE[t.status]}>{LABEL[t.status]}</Badge><Link className="font-medium hover:text-accent" href={toolHref(t)}>{t.name}</Link></div>
+            <div className="flex shrink-0 items-center gap-2 sm:w-64"><Badge tone={TONE[t.status]}>{LABEL[t.status]}</Badge><Link className="font-medium hover:text-accent" href={toolHref(t)}>{t.name}</Link></div>
             <p className="text-sm text-fg-muted">{t.statusNote ?? "See the tool page for details."}</p>
           </li>
         ))}

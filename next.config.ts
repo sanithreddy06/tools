@@ -1,57 +1,33 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./security-headers";
 
 const dev = process.env.NODE_ENV !== "production";
 
 /**
- * Content Security Policy.
- * - script-src needs 'unsafe-inline' for Next's inline bootstrap and the theme script
- *   (static pages can't carry per-request nonces); 'wasm-unsafe-eval' allows WebAssembly
- *   (pdf.js, audio encoders, sql.js) without allowing JavaScript eval.
- * - connect-src allows https:/http: only because the API request tester sends requests
- *   the user types; no tool sends user files anywhere.
- * - worker-src/frame-src allow blob: for the sandboxed JavaScript playground.
- * - Vercel Web Analytics loads from and reports to /_vercel/insights on this origin,
- *   so it needs no extra CSP entries.
+ * NEXT_PUBLIC_APP_SHELL=android builds a static export (out/) that the Android
+ * app bundles and serves from inside the APK. Static exports can't set headers,
+ * so the app applies the same security headers itself.
  */
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "media-src 'self' blob: data:",
-  "font-src 'self' data:",
-  "connect-src 'self' blob: data: https: http:" + (dev ? " ws:" : ""),
-  "worker-src 'self' blob:",
-  "frame-src 'self' blob:",
-  "child-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "manifest-src 'self'",
-  ...(dev ? [] : ["upgrade-insecure-requests"]),
-].join("; ");
+const androidExport = process.env.NEXT_PUBLIC_APP_SHELL === "android";
 
-const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-  { key: "Permissions-Policy", value: "camera=(), geolocation=(), payment=(), usb=(), serial=(), microphone=(self), clipboard-read=(self), clipboard-write=(self)" },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-];
-
-const nextConfig: NextConfig = {
-  reactStrictMode: true,
-  poweredByHeader: false,
-  async headers() {
-    return [
-      { source: "/:path*", headers: securityHeaders },
-      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
-      { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
-    ];
-  },
-};
+const nextConfig: NextConfig = androidExport
+  ? {
+      reactStrictMode: true,
+      poweredByHeader: false,
+      output: "export",
+      trailingSlash: true,
+      images: { unoptimized: true },
+    }
+  : {
+      reactStrictMode: true,
+      poweredByHeader: false,
+      async headers() {
+        return [
+          { source: "/:path*", headers: securityHeaders(dev) },
+          { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
+          { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+        ];
+      },
+    };
 
 export default nextConfig;
